@@ -19,7 +19,7 @@ export default function AdminOffersPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Offers &amp; Coupons</h1>
+          <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Offers &amp; Coupons</h1>
           <p className="mt-0.5 text-xs text-slate-500">Create promotional discounts and manage coupon validity.</p>
         </div>
         <button type="button" onClick={() => setModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-[#131519] px-4 py-2.5 text-xs font-semibold text-white">

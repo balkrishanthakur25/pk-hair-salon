@@ -34,7 +34,7 @@ export default function ServiceDetailsPage() {
         </div>
         <div className="flex flex-col justify-center">
           <span className="w-fit rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-semibold text-[#4F46E5]">{service.category}</span>
-          <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{service.name}</h1>
+          <h1 className="mt-3 text-2xl font-bold text-[#0f2d6b] sm:text-3xl">{service.name}</h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">{service.description}</p>
 
           <div className="mt-5 flex items-center gap-6 rounded-2xl bg-[#F8F9FB] p-4">
@@ -66,7 +66,7 @@ export default function ServiceDetailsPage() {
       </div>
 
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-slate-900">Related Services</h2>
+        <h2 className="text-lg font-bold text-[#163a7a]">Related Services</h2>
         <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
           {related.map((item) => (
             <ServiceCard key={item.id} service={item} />

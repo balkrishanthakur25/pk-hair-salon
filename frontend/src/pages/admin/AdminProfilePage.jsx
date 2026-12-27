@@ -24,7 +24,7 @@ export default function AdminProfilePage() {
         <div className="flex items-center gap-3">
           <BrandLogo size="md" showText={false} />
           <div>
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Admin Profile</h1>
+            <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Admin Profile</h1>
             <p className="mt-0.5 text-xs text-slate-500">Manage administrator account details.</p>
           </div>
         </div>

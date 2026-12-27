@@ -11,7 +11,7 @@ export default function AdminCalendarPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Calendar &amp; Schedule</h1>
+          <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Calendar &amp; Schedule</h1>
           <p className="mt-0.5 text-xs text-slate-500">9:00 AM to 9:00 PM salon schedule &amp; staff availability.</p>
         </div>
         <div className="flex gap-2">
@@ -32,7 +32,7 @@ export default function AdminCalendarPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-2">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#163a7a]">
             <CalendarDays size={18} className="text-[#6366F1]" /> {view} Time Slots
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -56,7 +56,7 @@ export default function AdminCalendarPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#163a7a]">
             <Clock size={18} className="text-[#6366F1]" /> Staff Availability
           </h2>
           <div className="mt-4 space-y-3">

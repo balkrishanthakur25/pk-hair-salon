@@ -16,7 +16,7 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Reviews &amp; Ratings</h1>
+        <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Reviews &amp; Ratings</h1>
         <p className="mt-0.5 text-xs text-slate-500">Respond to client feedback and monitor salon satisfaction.</p>
       </div>
 

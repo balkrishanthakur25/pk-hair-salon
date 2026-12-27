@@ -23,7 +23,7 @@ export default function ContactPage() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Shop Location &amp; Contact</h1>
+        <h1 className="text-2xl font-bold text-[#0f2d6b]">Shop Location &amp; Contact</h1>
         <p className="mt-1 text-xs text-slate-500">
           {business.address} ({business.landmark}) • Contact number is provided immediately upon booking confirmation.
         </p>
@@ -49,7 +49,7 @@ export default function ContactPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-900">Message / Feedback to Admin</h2>
+          <h2 className="text-lg font-bold text-[#163a7a]">Message / Feedback to Admin</h2>
           {submitted && (
             <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
               <CheckCircle2 size={16} /> Message sent to Admin!

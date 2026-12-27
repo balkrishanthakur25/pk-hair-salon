@@ -56,7 +56,7 @@ export default function AdminStaffPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-blue-200/90 bg-white p-5 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Staff Management</h1>
+          <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Staff Management</h1>
           <p className="mt-0.5 text-xs text-slate-500">Manage barbers, upload &amp; fix photos, working hours, and active status.</p>
         </div>
         <button

@@ -290,7 +290,7 @@ export default function HomePage() {
           {(todayQueue.length > 0 || tomorrowQueueCount > 0) && (
             <section className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                <h2 className="text-sm font-bold text-[#163a7a] sm:text-base">
                   Today&apos;s Token Queue ({todayQueue.length} Booked)
                 </h2>
                 <div className="flex items-center gap-2">
@@ -403,7 +403,7 @@ export default function HomePage() {
       {/* Our Barbers — 2 per row on Mobile & Desktop */}
       <section className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-slate-900 sm:text-xl">Our Barbers</h2>
+          <h2 className="text-lg font-bold text-[#163a7a] sm:text-xl">Our Barbers</h2>
           <Link to="/team" className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline">
             View Profiles <ArrowRight size={14} />
           </Link>
@@ -423,7 +423,7 @@ export default function HomePage() {
               <MapPin size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">{business.name} — Shop Location</h2>
+              <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">{business.name} — Shop Location</h2>
               <p className="text-xs text-slate-600">
                 {business.address} ({business.landmark})
               </p>
@@ -440,7 +440,7 @@ export default function HomePage() {
         </div>
 
         <form onSubmit={handleFeedbackSubmit} className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="text-base font-bold text-slate-900 sm:text-lg">Send Feedback to Admin</h2>
+          <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Send Feedback to Admin</h2>
           <p className="mt-0.5 text-xs text-slate-500">Share your experience directly with PK Salon Admin.</p>
 
           {feedbackSent && (

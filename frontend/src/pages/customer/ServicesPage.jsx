@@ -21,7 +21,7 @@ export default function ServicesPage() {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Our Services</h1>
+        <h1 className="text-2xl font-bold text-[#0f2d6b]">Our Services</h1>
         <p className="mt-1 text-xs text-slate-500">Prices &amp; durations in Indian Rupees (₹).</p>
 
         <div className="mt-4 flex flex-wrap gap-2">

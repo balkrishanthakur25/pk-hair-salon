@@ -42,7 +42,7 @@ export default function MyAppointmentsPage() {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+        <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">
           {t('My Tokens & Appointments', 'Mere Tokens aur Appointments')}
         </h1>
         <p className="mt-1 text-xs text-slate-500">

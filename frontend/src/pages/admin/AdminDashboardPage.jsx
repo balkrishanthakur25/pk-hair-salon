@@ -117,7 +117,7 @@ export default function AdminDashboardPage() {
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#6366F1]">
               <Clock size={18} />
             </div>
-            <h1 className="text-base font-bold text-slate-900 sm:text-lg">Upcoming Appointments</h1>
+            <h1 className="text-base font-bold text-[#0f2d6b] sm:text-lg">Upcoming Appointments</h1>
           </div>
           <button
             type="button"
@@ -224,7 +224,7 @@ export default function AdminDashboardPage() {
               <Users size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Customer Logins ({customers.length})</h2>
+              <h2 className="text-base font-bold text-[#163a7a]">Customer Logins ({customers.length})</h2>
               <p className="text-[11px] text-slate-500">Every customer who logged in with a valid phone number appears here</p>
             </div>
           </div>

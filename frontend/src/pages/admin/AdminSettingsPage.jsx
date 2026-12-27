@@ -74,7 +74,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="max-w-3xl space-y-5">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Website Settings</h1>
+        <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Website Settings</h1>
         <p className="mt-0.5 text-xs text-slate-500">Control Shop Open/Closed status &amp; edit PK Salon business details.</p>
       </div>
 
@@ -82,7 +82,7 @@ export default function AdminSettingsPage() {
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Shop Open / Closed Control</h2>
+            <h2 className="text-base font-bold text-[#163a7a]">Shop Open / Closed Control</h2>
             <p className="text-xs text-slate-500">
               Currently showing as <strong className={isSalonOpen ? 'text-emerald-600' : 'text-red-600'}>{isSalonOpen ? 'OPEN' : 'CLOSED'}</strong> on customer website.
             </p>
@@ -116,7 +116,7 @@ export default function AdminSettingsPage() {
               <QrCode size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Custom Token QR Code</h2>
+              <h2 className="text-base font-bold text-[#163a7a]">Custom Token QR Code</h2>
               <p className="text-xs text-slate-500">
                 Upload your own Shop / UPI QR image or enter your UPI ID to show on every customer Token Card.
               </p>

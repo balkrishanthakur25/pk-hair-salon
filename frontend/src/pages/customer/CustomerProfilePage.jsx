@@ -53,7 +53,7 @@ export default function CustomerProfilePage() {
             className="h-14 w-14 rounded-full border border-slate-200 object-cover"
           />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">{customerUser.name}</h1>
+            <h1 className="text-xl font-bold text-[#0f2d6b]">{customerUser.name}</h1>
             <p className="text-xs text-slate-500">{customerUser.phone || 'Guest'} {customerUser.email ? `• ${customerUser.email}` : ''}</p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function CustomerProfilePage() {
       </div>
 
       <form onSubmit={handleSave} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-slate-900">Edit Profile &amp; Photo</h2>
+        <h2 className="text-lg font-bold text-[#163a7a]">Edit Profile &amp; Photo</h2>
         {saved && <p className="mt-2 text-xs font-semibold text-emerald-600">Profile updated!</p>}
 
         <div className="mt-4 flex flex-wrap items-center gap-4">

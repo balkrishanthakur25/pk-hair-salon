@@ -219,7 +219,7 @@ export default function BookAppointmentPage() {
       <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Book Appointment</h1>
+            <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Book Appointment</h1>
             <p className="text-xs text-slate-500">30 mins per person (1:00–1:30 PM Lunch) • Instant Token</p>
           </div>
           <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
@@ -265,7 +265,7 @@ export default function BookAppointmentPage() {
         {/* Step 1: 2 Cards Per Row on Mobile, 3-4 on Desktop */}
         {step === 1 && (
           <div>
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 1: Select Service</h2>
+            <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 1: Select Service</h2>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {services.filter((s) => s.active).map((svc) => {
                 const isSelected = serviceId === svc.id;
@@ -310,7 +310,7 @@ export default function BookAppointmentPage() {
         {/* Step 2: Select Staff (PRAHLAD SEN & NIRMAL SEN) */}
         {step === 2 && (
           <div>
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 2: Select Staff</h2>
+            <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 2: Select Staff</h2>
             <p className="mt-1 text-xs text-slate-500">Choose your barber to view their booked &amp; free 30-min slots.</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
               {staff.filter((m) => m.active).map((member, idx) => {
@@ -345,7 +345,7 @@ export default function BookAppointmentPage() {
         {/* Step 3: Interactive Visual Date Cards + Custom Date Input */}
         {step === 3 && (
           <div>
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 3: Select Date</h2>
+            <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 3: Select Date</h2>
             <p className="mt-1 text-xs text-slate-500">Tap a date below or pick another upcoming date.</p>
 
             <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-7">
@@ -402,7 +402,7 @@ export default function BookAppointmentPage() {
         {step === 4 && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+              <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">
                 Step 4: Select Time (30 Min / Person • 1:00–1:30 PM Lunch) — {selectedStaff.name}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
@@ -419,7 +419,7 @@ export default function BookAppointmentPage() {
         {/* Step 5: Details */}
         {step === 5 && (
           <div>
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 5: Your Details</h2>
+            <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 5: Your Details</h2>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <input
                 type="text"
@@ -449,7 +449,7 @@ export default function BookAppointmentPage() {
         {/* Step 6: Summary */}
         {step === 6 && (
           <div>
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 6: Booking Summary</h2>
+            <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 6: Booking Summary</h2>
             <div className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-5 text-sm">
               <div className="flex justify-between"><span className="text-slate-500">Service</span><span className="font-semibold">{selectedService.name} (30 min)</span></div>
               <div className="flex justify-between"><span className="text-slate-500">Barber</span><span className="font-semibold">{selectedStaff.name}</span></div>

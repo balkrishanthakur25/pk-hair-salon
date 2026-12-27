@@ -10,7 +10,7 @@ export default function AboutPage() {
     <div className="space-y-6">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <span className="text-xs font-semibold text-[#6366F1] uppercase">About PK Salon</span>
-        <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">{business.name} — Men&apos;s Grooming Studio</h1>
+        <h1 className="mt-1 text-2xl font-bold text-[#0f2d6b] sm:text-3xl">{business.name} — Men&apos;s Grooming Studio</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
           {business.name} is a dedicated men&apos;s hair and grooming salon offering clean haircuts (₹60), hair &amp; beard combos (₹150), facials, hair color, and relaxing head massages with a punctual 45-minute slot per person.
         </p>
@@ -52,7 +52,7 @@ export default function AboutPage() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <Sparkles size={20} className="text-[#6366F1]" />
-          <h2 className="mt-3 text-lg font-bold text-slate-900">Our Barbers</h2>
+          <h2 className="mt-3 text-lg font-bold text-[#163a7a]">Our Barbers</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
             Served by experienced stylists <strong>PRAHLAD SEN</strong> and <strong>NIRMAL SEN</strong> with sanitized tools and zero waiting using our online token system.
           </p>

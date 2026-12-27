@@ -12,7 +12,7 @@ export default function AdminReportsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Reports &amp; Analytics</h1>
+          <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Reports &amp; Analytics</h1>
           <p className="mt-0.5 text-xs text-slate-500">Revenue, booking trends, and staff performance.</p>
         </div>
         <select value={range} onChange={(e) => setRange(e.target.value)} className="rounded-xl border border-slate-200 bg-[#F8F9FB] px-4 py-2 text-xs font-semibold text-slate-800">
@@ -25,7 +25,7 @@ export default function AdminReportsPage() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#163a7a]">
             <BarChart3 size={18} className="text-[#6366F1]" /> {range} Revenue Summary
           </h2>
           <p className="mt-4 text-3xl font-bold text-[#6366F1]">₹{paidRevenue.toLocaleString('en-IN')}</p>
@@ -33,7 +33,7 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900">Staff Performance</h2>
+          <h2 className="text-base font-bold text-[#163a7a]">Staff Performance</h2>
           <div className="mt-4 space-y-3">
             {staff.map((m) => (
               <div key={m.id} className="flex items-center justify-between text-sm">
@@ -48,7 +48,7 @@ export default function AdminReportsPage() {
       </div>
 
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h2 className="text-base font-bold text-slate-900">Popular Services Breakdown</h2>
+        <h2 className="text-base font-bold text-[#163a7a]">Popular Services Breakdown</h2>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {services.slice(0, 6).map((s) => (
             <div key={s.id} className="rounded-xl border border-slate-200 bg-[#F8F9FB] p-4">

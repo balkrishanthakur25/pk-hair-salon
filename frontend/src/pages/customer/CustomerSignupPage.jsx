@@ -38,7 +38,7 @@ export default function CustomerSignupPage() {
       <form onSubmit={handleSubmit} className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-md">
         <div className="flex flex-col items-center">
           <BrandLogo size="lg" showText={false} />
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">Create Account</h1>
+          <h1 className="mt-3 text-2xl font-bold text-[#0f2d6b]">Create Account</h1>
         </div>
         {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">{error}</p>}
 

@@ -9,7 +9,7 @@ export default function OffersPage() {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Offers &amp; Packages</h1>
+        <h1 className="text-2xl font-bold text-[#0f2d6b]">Offers &amp; Packages</h1>
         <p className="mt-1 text-xs text-slate-500">Special promotional packages and coupon codes.</p>
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -22,7 +22,7 @@ export default function OffersPage() {
                 </span>
                 <span className="rounded-lg bg-[#EEF2FF] px-2.5 py-1 font-mono text-xs font-semibold text-[#4F46E5]">{offer.code}</span>
               </div>
-              <h2 className="mt-4 text-lg font-bold text-slate-900">{offer.title}</h2>
+              <h2 className="mt-4 text-lg font-bold text-[#163a7a]">{offer.title}</h2>
               <p className="mt-1.5 text-xs text-slate-500">{offer.description}</p>
               <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-slate-500">
                 <Calendar size={13} className="text-[#6366F1]" /> Valid until: {offer.validUntil}

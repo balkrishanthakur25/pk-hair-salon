@@ -64,7 +64,7 @@ export default function AdminServicesPage() {
             <Scissors size={18} />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Service Management</h1>
+            <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Service Management</h1>
             <p className="mt-0.5 text-xs text-slate-500">Add, edit, price, and activate/deactivate salon services ({services.length} total).</p>
           </div>
         </div>

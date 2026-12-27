@@ -17,7 +17,7 @@ export default function AdminNotificationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Notifications</h1>
+          <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Notifications</h1>
           <p className="mt-0.5 text-xs text-slate-500">Booking alerts, cancellations, confirmations, and customer inquiries.</p>
         </div>
         <button type="button" onClick={markAllRead} className="inline-flex items-center gap-2 rounded-xl bg-[#EEF2FF] px-4 py-2 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100">

@@ -13,7 +13,7 @@ export default function GalleryPage() {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Salon Gallery</h1>
+        <h1 className="text-2xl font-bold text-[#0f2d6b]">Salon Gallery</h1>
         <div className="mt-4 flex flex-wrap gap-2">
           {GALLERY_CATEGORIES.map((cat) => (
             <button

@@ -19,7 +19,7 @@ export default function AdminPaymentsPage() {
   return (
     <div className="space-y-5">
       <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Payment Management</h1>
+        <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Payment Management</h1>
         <p className="mt-0.5 text-xs text-slate-500">Cash, UPI, and Online payment records in INR (₹).</p>
         <div className="mt-4">
           <SearchFilterBar

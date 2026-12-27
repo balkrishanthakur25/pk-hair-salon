@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
         </div>
 
         <div className="mt-6 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Sign In to Admin</h1>
+          <h1 className="text-2xl font-bold text-[#0f2d6b]">Sign In to Admin</h1>
           <p className="mt-1 text-xs text-slate-500">PK HAIR SALON • Admin Portal</p>
         </div>
 
