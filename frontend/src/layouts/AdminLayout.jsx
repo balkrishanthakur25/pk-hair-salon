@@ -87,7 +87,7 @@ export default function AdminLayout() {
 
       {/* Left Dark Blue-Gradient Sidebar with PK Hair Salon Logo */}
       <aside
-        className={`fixed inset-y-2 left-2 z-50 flex w-64 flex-col rounded-2xl bg-gradient-to-b from-[#0A193A] via-[#0F2859] to-[#173B7A] text-white shadow-xl transition-transform duration-200 lg:static lg:my-3 lg:ml-3 lg:translate-x-0 ${
+        className={`fixed inset-y-2 left-2 z-50 flex w-64 flex-col rounded-2xl bg-gradient-to-b from-[#0A193A] via-[#0F2859] to-[#173B7A] text-white shadow-xl transition-transform duration-200 lg:sticky lg:top-3 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] lg:shrink-0 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-[110%]'
         }`}
       >

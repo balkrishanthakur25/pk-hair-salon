@@ -97,11 +97,11 @@ export default function CustomerLayout() {
 
       {/* Left Blue-Gradient Dark Sidebar with PK Hair Salon Logo */}
       <aside
-        className={`fixed inset-y-2 left-2 z-50 flex w-64 flex-col rounded-2xl bg-gradient-to-b from-[#0A193A] via-[#0F2859] to-[#173B7A] text-white shadow-xl transition-transform duration-200 lg:static lg:my-3 lg:ml-3 lg:translate-x-0 ${
+        className={`fixed inset-y-2 left-2 z-50 flex w-64 flex-col rounded-2xl bg-gradient-to-b from-[#0A193A] via-[#0F2859] to-[#173B7A] text-white shadow-xl transition-transform duration-200 lg:sticky lg:top-3 lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] lg:shrink-0 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-[110%]'
         }`}
       >
-        <div className="flex h-16 items-center justify-between px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between px-4">
           <Link to="/home">
             <BrandLogo size="sm" subtitle />
           </Link>
@@ -115,15 +115,15 @@ export default function CustomerLayout() {
           <ChevronLeft size={16} className="hidden text-blue-300/60 lg:block" />
         </div>
 
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3">
+        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-2">
           {CUSTOMER_SECTIONS.map((section, idx) => (
             <div key={idx}>
               {section.title && (
-                <p className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-blue-200/60 uppercase">
+                <p className="mb-1.5 px-3 text-[10px] font-semibold tracking-wider text-blue-200/60 uppercase">
                   {section.title}
                 </p>
               )}
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -132,7 +132,7 @@ export default function CustomerLayout() {
                       to={item.to}
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) =>
-                        `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-all duration-200 active:scale-[0.98] ${
+                        `flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium transition-all duration-200 active:scale-[0.98] ${
                           isActive
                             ? 'bg-gradient-to-r from-[#2563EB] to-[#3B82F6] text-white shadow-md ring-1 ring-white/20'
                             : 'text-blue-100/80 hover:translate-x-1 hover:bg-white/10 hover:text-white'
@@ -149,7 +149,7 @@ export default function CustomerLayout() {
           ))}
         </nav>
 
-        <div className="border-t border-white/10 p-3.5 space-y-2.5">
+        <div className="shrink-0 space-y-2 border-t border-white/10 p-3">
           {/* Compact Shop Location Card */}
           <Link
             to="/contact"
