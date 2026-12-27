@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Save, QrCode, Upload, RotateCcw } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
+import AppPreferencesPanel from '../../components/common/AppPreferencesPanel';
 
 export default function AdminSettingsPage() {
   const { business, setBusiness, shopMode, setShopMode, isSalonOpen, customTokenQr, setCustomTokenQr } = useSalon();
@@ -305,6 +306,8 @@ export default function AdminSettingsPage() {
           <Save size={16} /> Save Business Settings
         </button>
       </form>
+
+      <AppPreferencesPanel />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, X, Eye, Plus, Download, Printer, Scissors, CheckCheck, Trash2 } from 'lucide-react';
+import { Check, X, Eye, Plus, Download, Printer, Scissors, CheckCheck, Trash2, ImageDown } from 'lucide-react';
 import { useSalon, isValidIndianPhone, normalizeIndianPhone } from '../../context/SalonContext';
 import { TIME_SLOTS_45_MIN } from '../../data/bookings';
 import SearchFilterBar from '../../components/common/SearchFilterBar';
@@ -7,7 +7,7 @@ import DataTable from '../../components/common/DataTable';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import TokenCard from '../../components/customer/TokenCard';
-import { downloadTokenPng } from '../../utils/tokenDownload';
+import { downloadTokenPng, saveTokenToGallery } from '../../utils/tokenDownload';
 
 const STATUS_PILL = {
   Confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -296,6 +296,13 @@ export default function AdminBookingsPage() {
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#07152E] py-2.5 text-xs font-semibold text-[#D4AF37] border border-[#D4AF37]/50"
               >
                 <Download size={14} /> Download PNG
+              </button>
+              <button
+                type="button"
+                onClick={() => saveTokenToGallery(selected, customTokenQr)}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] py-2.5 text-xs font-semibold text-white"
+              >
+                <ImageDown size={14} /> Save to Gallery
               </button>
               <button
                 type="button"

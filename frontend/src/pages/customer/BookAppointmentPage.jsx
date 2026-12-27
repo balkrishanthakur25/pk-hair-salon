@@ -3,11 +3,11 @@ import { useSearchParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import {
   Check, Calendar, ArrowRight, ArrowLeft,
-  Download, Phone, AlertCircle, Bell, Sun, Sunset, Moon, Share2, MessageCircle, Printer
+  Download, Phone, AlertCircle, Bell, Sun, Sunset, Moon, Share2, MessageCircle, Printer, ImageDown
 } from 'lucide-react';
 import { useSalon, isValidIndianPhone, normalizeIndianPhone } from '../../context/SalonContext';
 import { TIME_SLOTS_45_MIN } from '../../data/bookings';
-import { downloadTokenPng } from '../../utils/tokenDownload';
+import { downloadTokenPng, saveTokenToGallery } from '../../utils/tokenDownload';
 import TokenCard from '../../components/customer/TokenCard';
 
 const STEPS = ['Service', 'Staff', 'Date', 'Time', 'Details', 'Summary', 'Token'];
@@ -495,6 +495,13 @@ export default function BookAppointmentPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
               >
                 <Download size={15} /> Download Token (PNG)
+              </button>
+              <button
+                type="button"
+                onClick={() => saveTokenToGallery(confirmedBooking, customTokenQr)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37] bg-[#07152E] px-5 py-2.5 text-xs font-semibold text-[#F7E29C] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+              >
+                <ImageDown size={15} /> Save to Gallery
               </button>
               <button
                 type="button"

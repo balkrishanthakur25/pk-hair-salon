@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, Phone, MessageCircle, Calendar, Clock, History } from 'lucide-react';
+import { Download, Phone, MessageCircle, Calendar, Clock, History, ImageDown } from 'lucide-react';
 import { useSalon } from '../../context/SalonContext';
 import AppointmentCard from '../../components/customer/AppointmentCard';
 import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import EmptyState from '../../components/common/EmptyState';
-import { downloadTokenPng } from '../../utils/tokenDownload';
+import { downloadTokenPng, saveTokenToGallery } from '../../utils/tokenDownload';
 import TokenCard from '../../components/customer/TokenCard';
 
 export default function MyAppointmentsPage() {
@@ -114,7 +114,7 @@ export default function MyAppointmentsPage() {
               }
               description={
                 tab === 'today'
-                  ? 'All tokens for today are available. Book your 45-min slot anytime!'
+                  ? 'All tokens for today are available. Book your 30-min slot anytime!'
                   : 'Bookings for this section will appear here with date & time.'
               }
             />
@@ -130,9 +130,16 @@ export default function MyAppointmentsPage() {
               <button
                 type="button"
                 onClick={() => downloadTokenPng(selected, customTokenQr)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0F1E36] py-2.5 text-xs font-semibold text-white"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0F1E36] px-3 py-2.5 text-xs font-semibold text-white"
               >
                 <Download size={14} /> Download Token
+              </button>
+              <button
+                type="button"
+                onClick={() => saveTokenToGallery(selected, customTokenQr)}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37] bg-[#07152E] px-3 py-2.5 text-xs font-semibold text-[#F7E29C]"
+              >
+                <ImageDown size={14} /> Save to Gallery
               </button>
               <a
                 href={buildWhatsAppShareUrl(selected)}

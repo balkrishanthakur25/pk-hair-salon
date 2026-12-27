@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { LogOut, Calendar, Save, Upload, Award } from 'lucide-react';
 import { useSalon, generateAvatarFromName } from '../../context/SalonContext';
 import BrandLogo from '../../components/common/BrandLogo';
+import AppPreferencesPanel from '../../components/common/AppPreferencesPanel';
 
 export default function CustomerProfilePage() {
   const { customerUser, setCustomerUser, bookings } = useSalon();
@@ -116,6 +117,8 @@ export default function CustomerProfilePage() {
           <Save size={15} /> Save Changes
         </button>
       </form>
+
+      <AppPreferencesPanel />
     </div>
   );
 }

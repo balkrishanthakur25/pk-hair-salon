@@ -15,8 +15,14 @@ function formatFullDate(dateStr) {
 
 function loadImage(src) {
   return new Promise((resolve) => {
+    if (!src) {
+      resolve(null);
+      return;
+    }
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (/^https?:\/\//i.test(src)) {
+      img.crossOrigin = 'anonymous';
+    }
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;
@@ -37,10 +43,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/**
- * Generates and downloads a Royal Black & Gold PNG Token Card with official logo and QR code.
- */
-export async function downloadTokenPng(booking, customTokenQr = null) {
+async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImage = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 620;
   canvas.height = 1040;
@@ -176,7 +179,7 @@ export async function downloadTokenPng(booking, customTokenQr = null) {
   // QR Code
   try {
     let qrDataUrl = '';
-    if (customTokenQr?.mode === 'image' && customTokenQr.imageUrl) {
+    if (!skipExternalQrImage && customTokenQr?.mode === 'image' && customTokenQr.imageUrl) {
       qrDataUrl = customTokenQr.imageUrl;
     } else {
       const payload =
@@ -221,8 +224,107 @@ export async function downloadTokenPng(booking, customTokenQr = null) {
   ctx.font = '500 14px Inter, Arial, sans-serif';
   ctx.fillText('Kripya time se 5 minute pehle aayein. Dhanyavaad!', 310, 988);
 
+  return canvas;
+}
+
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    try {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error('Canvas toBlob returned null'));
+        },
+        'image/png',
+        1.0
+      );
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+async function generateTokenPngBlob(booking, customTokenQr = null) {
+  try {
+    const canvas = await drawTokenCanvas(booking, customTokenQr, false);
+    return await canvasToPngBlob(canvas);
+  } catch {
+    // Fallback without external QR image in case of CORS tainting
+    const safeCanvas = await drawTokenCanvas(booking, customTokenQr, true);
+    return await canvasToPngBlob(safeCanvas);
+  }
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.download = `PK-Hair-Salon-Token-${booking.tokenNumber}.png`;
-  link.href = canvas.toDataURL('image/png');
+  link.href = url;
+  link.download = filename;
+  link.rel = 'noopener';
+  link.style.display = 'none';
+  document.body.appendChild(link);
   link.click();
+
+  setTimeout(() => {
+    if (link.parentNode) link.parentNode.removeChild(link);
+    URL.revokeObjectURL(url);
+  }, 4000);
+}
+
+/**
+ * Generates and downloads a Royal Black & Gold PNG Token Card reliably across Desktop, Android, iOS & PWA.
+ */
+export async function downloadTokenPng(booking, customTokenQr = null) {
+  if (!booking) return { ok: false };
+  const filename = `PK-Hair-Salon-Token-${booking.tokenNumber}.png`;
+  const blob = await generateTokenPngBlob(booking, customTokenQr);
+
+  // Use native file share sheet if download attribute is unsupported (e.g. iOS standalone PWA)
+  const isIosStandalone =
+    typeof window !== 'undefined' &&
+    /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+    window.navigator.standalone;
+
+  if (isIosStandalone && typeof File !== 'undefined' && navigator.canShare) {
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: `PK Hair Salon Token #${booking.tokenNumber}`,
+        text: `Token #${booking.tokenNumber} • ${booking.date} at ${booking.time}`,
+      });
+      return { ok: true, method: 'share' };
+    }
+  }
+
+  triggerBlobDownload(blob, filename);
+  return { ok: true, method: 'download' };
+}
+
+/**
+ * Opens native mobile Share / Save to Gallery sheet (Android/iOS) or falls back to PNG download on desktop.
+ */
+export async function saveTokenToGallery(booking, customTokenQr = null) {
+  if (!booking) return { ok: false };
+  const filename = `PK-Hair-Salon-Token-${booking.tokenNumber}.png`;
+  const blob = await generateTokenPngBlob(booking, customTokenQr);
+
+  if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+    try {
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `PK Hair Salon Token #${booking.tokenNumber}`,
+          text: `PK Hair Salon • Token #${booking.tokenNumber} (${booking.date} at ${booking.time})`,
+        });
+        return { ok: true, method: 'gallery-share' };
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return { ok: false, cancelled: true };
+    }
+  }
+
+  triggerBlobDownload(blob, filename);
+  return { ok: true, method: 'download' };
 }

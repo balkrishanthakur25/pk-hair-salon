@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Home, Scissors, Calendar, Image, Tag, Users, Gift, Phone,
-  UserRound, ClipboardList, Info, Menu, X, LogOut, ChevronLeft, Clock, Instagram, MapPin, ArrowLeft, Bell, Languages, CheckCheck
+  UserRound, ClipboardList, Info, Menu, X, LogOut, ChevronLeft, Clock, Instagram, MapPin, ArrowLeft, Bell, CheckCheck, ShieldCheck
 } from 'lucide-react';
 import { useSalon } from '../context/SalonContext';
 import BrandLogo from '../components/common/BrandLogo';
 import PwaInstallAndUpdate from '../components/common/PwaInstallAndUpdate';
 import Modal from '../components/common/Modal';
+import { requestAllAppPermissions } from '../utils/appPermissions';
 
 const CUSTOMER_SECTIONS = [
   {
@@ -41,9 +42,17 @@ const CUSTOMER_SECTIONS = [
 export default function CustomerLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [showPermBanner, setShowPermBanner] = useState(() => {
+    try {
+      return localStorage.getItem('pk_permissions_prompted') !== 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [permBusy, setPermBusy] = useState(false);
   const {
     business, customerUser, setCustomerUser, isSalonOpen: salonOpen,
-    customerNotifications, setCustomerNotifications, lang, toggleLang, t, triggerVibration
+    customerNotifications, setCustomerNotifications, t, triggerVibration
   } = useSalon();
   const navigate = useNavigate();
   const location = useLocation();
@@ -200,17 +209,6 @@ export default function CustomerLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Hinglish / English Toggle */}
-            <button
-              type="button"
-              onClick={toggleLang}
-              className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#0F2859] shadow-xs transition hover:border-[#2563EB] active:scale-95"
-              title="Switch English / Hinglish"
-            >
-              <Languages size={13} className="text-[#2563EB]" />
-              <span>{lang === 'hi' ? 'हिं' : 'EN'}</span>
-            </button>
-
             {/* Open / Closed Status Pill */}
             <span
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold sm:px-3 sm:text-xs ${
@@ -264,6 +262,46 @@ export default function CustomerLayout() {
             </Link>
           </div>
         </header>
+
+        {showPermBanner && (
+          <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#0F2859] via-[#13357B] to-[#1D4ED8] px-4 py-3 text-white shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck size={18} className="shrink-0 text-[#F7E29C]" />
+              <p className="text-xs font-medium text-blue-50">
+                Allow app permissions (Notifications, Location, Camera &amp; Storage) for turn alerts, gallery token save &amp; directions.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={permBusy}
+                onClick={async () => {
+                  setPermBusy(true);
+                  await requestAllAppPermissions();
+                  setPermBusy(false);
+                  setShowPermBanner(false);
+                }}
+                className="rounded-xl bg-[#D4AF37] px-3.5 py-1.5 text-[11px] font-extrabold text-[#050505] shadow-xs transition hover:bg-[#F2C76B] active:scale-95 disabled:opacity-60"
+              >
+                {permBusy ? 'Allowing...' : 'Allow All'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.setItem('pk_permissions_prompted', 'true');
+                  } catch {
+                    // ignore
+                  }
+                  setShowPermBanner(false);
+                }}
+                className="rounded-xl border border-white/25 px-3 py-1.5 text-[11px] font-semibold text-white/90 hover:bg-white/10"
+              >
+                Later
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Universal Back Button on Inner Pages */}
         {showBack && (
