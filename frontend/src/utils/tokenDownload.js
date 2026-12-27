@@ -72,9 +72,11 @@ function drawCornerFlourish(ctx, x, y, sx, sy) {
 
 async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImage = false) {
   const canvas = document.createElement('canvas');
-  canvas.width = 640;
-  canvas.height = 1120;
+  canvas.width = 540;
+  canvas.height = 920;
   const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(540 / 640, 920 / 1120);
 
   // Royal Navy-Black gradient background
   const bgGrad = ctx.createLinearGradient(0, 0, 0, 1120);
@@ -304,6 +306,7 @@ async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImag
   ctx.font = 'italic 14px Inter, Arial, sans-serif';
   ctx.fillText('Kripya time se 5 minute pehle aayein. Dhanyavaad!', 320, 1058);
 
+  ctx.restore();
   return canvas;
 }
 
