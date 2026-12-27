@@ -4,12 +4,14 @@ import { useSalon, generateAvatarFromName } from '../../context/SalonContext';
 import SearchFilterBar from '../../components/common/SearchFilterBar';
 import DataTable from '../../components/common/DataTable';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 
 export default function AdminCustomersPage() {
   const { customers, setCustomers, bookings, clearAllRecords } = useSalon();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
 
   const filtered = customers.filter(
     (c) =>
@@ -35,7 +37,7 @@ export default function AdminCustomersPage() {
           {customers.length > 0 && (
             <button
               type="button"
-              onClick={clearAllRecords}
+              onClick={() => setConfirmClearAll(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
             >
               <Trash2 size={14} /> Clear All
@@ -163,6 +165,15 @@ export default function AdminCustomersPage() {
           </form>
         )}
       </Modal>
+      <ConfirmDialog
+        isOpen={confirmClearAll}
+        onClose={() => setConfirmClearAll(false)}
+        onConfirm={clearAllRecords}
+        title="Clear All Customers & Bookings"
+        message="Kya aap sabhi Customer Logins aur Bookings ko delete karna chahte hain?"
+        doubleConfirm
+        danger
+      />
     </div>
   );
 }

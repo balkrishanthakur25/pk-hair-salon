@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useSalon, generateAvatarFromName } from '../../context/SalonContext';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 
 const STATUS_BADGE = {
   Confirmed: { dot: 'bg-emerald-500', text: 'text-emerald-600', border: 'border-emerald-200 bg-emerald-50', label: 'Approved' },
@@ -17,6 +18,7 @@ const STATUS_BADGE = {
 export default function AdminDashboardPage() {
   const { bookings, customers, services, updateBookingStatus, clearAllRecords } = useSalon();
   const [editing, setEditing] = useState(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [page, setPage] = useState(1);
 
   const approvedCount = bookings.filter((b) => b.status === 'Confirmed').length;
@@ -229,7 +231,7 @@ export default function AdminDashboardPage() {
           {(customers.length > 0 || bookings.length > 0) && (
             <button
               type="button"
-              onClick={clearAllRecords}
+              onClick={() => setConfirmClearAll(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
             >
               <Trash2 size={14} /> Clear All
@@ -299,6 +301,15 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </Modal>
+      <ConfirmDialog
+        isOpen={confirmClearAll}
+        onClose={() => setConfirmClearAll(false)}
+        onConfirm={clearAllRecords}
+        title="Clear All Records"
+        message="Kya aap sabhi Customer Logins, Bookings, aur Notifications ko clear karna chahte hain?"
+        doubleConfirm
+        danger
+      />
     </div>
   );
 }

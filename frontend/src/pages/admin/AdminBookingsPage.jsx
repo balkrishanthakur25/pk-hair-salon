@@ -5,6 +5,7 @@ import { TIME_SLOTS_45_MIN } from '../../data/bookings';
 import SearchFilterBar from '../../components/common/SearchFilterBar';
 import DataTable from '../../components/common/DataTable';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import TokenCard from '../../components/customer/TokenCard';
 import { downloadTokenPng } from '../../utils/tokenDownload';
 
@@ -17,6 +18,7 @@ const STATUS_PILL = {
 
 export default function AdminBookingsPage() {
   const { bookings, setBookings, services, staff, addBooking, updateBookingStatus, customTokenQr } = useSalon();
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const deleteBooking = (id) => setBookings((prev) => prev.filter((b) => b.id !== id));
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -211,7 +213,7 @@ export default function AdminBookingsPage() {
                 )}
                 <button
                   type="button"
-                  onClick={() => deleteBooking(r.id)}
+                  onClick={() => setDeleteTarget(r)}
                   className="rounded-xl bg-slate-100 p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
                   title="Delete Booking"
                 >
@@ -272,7 +274,7 @@ export default function AdminBookingsPage() {
                     <X size={15} />
                   </button>
                 )}
-                <button type="button" onClick={() => deleteBooking(r.id)} className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600" title="Delete">
+                <button type="button" onClick={() => setDeleteTarget(r)} className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600" title="Delete">
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -382,6 +384,15 @@ export default function AdminBookingsPage() {
           </button>
         </form>
       </Modal>
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteBooking(deleteTarget.id)}
+        title="Delete Booking"
+        message={`Kya aap Token #${deleteTarget?.tokenNumber} (${deleteTarget?.customerName}) ko delete karna chahte hain?`}
+        doubleConfirm
+        danger
+      />
     </div>
   );
 }
