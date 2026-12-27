@@ -72,7 +72,7 @@ export default function HomePage() {
   const handleShare = async () => {
     const shareData = {
       title: 'PK Salon — Hair Craft Studio',
-      text: 'Book your 45-min haircut or hair & beard slot at PK Salon (Turpura, Bastar)! Use my share link for 10% OFF.',
+      text: 'Book your 30-min haircut or hair & beard slot at PK Salon (Turpura, Bastar)! Use my share link for 10% OFF.',
       url: window.location.origin,
     };
     try {
@@ -147,8 +147,8 @@ export default function HomePage() {
             </h1>
             <p className="mt-2 text-xs font-medium text-white/90 drop-shadow-xs sm:text-sm">
               {t(
-                "Royal Men's Grooming • Dedicated 45-min slots with instant QR digital token.",
-                'Royal Men Grooming • Har person ke liye 45-min slot aur instant QR digital token.'
+                "Royal Men's Grooming • Dedicated 30-min slots with instant QR digital token.",
+                'Royal Men Grooming • Har person ke liye 30-min slot aur instant QR digital token.'
               )}
             </p>
             <div className="mt-4 flex flex-wrap gap-3 sm:mt-5">
@@ -199,7 +199,7 @@ export default function HomePage() {
           className="flex flex-col items-center justify-center rounded-2xl border border-blue-100 bg-white px-2 py-3 text-center shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300"
         >
           <span className="text-[10px] font-semibold text-slate-500 uppercase sm:text-xs">Dedicated Slot</span>
-          <span className="mt-0.5 text-base font-extrabold text-slate-900 sm:text-lg">45 Min</span>
+          <span className="mt-0.5 text-base font-extrabold text-slate-900 sm:text-lg">30 Min</span>
         </Link>
       </section>
 
@@ -236,7 +236,7 @@ export default function HomePage() {
                   ) : (
                     <>
                       <p className="text-sm font-bold text-emerald-700 sm:text-base">{t('All Tokens Available', 'Sabhi Tokens Khali Hain')}</p>
-                      <p className="text-[11px] text-slate-500">{t('Chair is free — Book your 45-min slot now!', 'Chair khali hai — Apna 45-min slot abhi book karein!')}</p>
+                      <p className="text-[11px] text-slate-500">{t('Chair is free — Book your 30-min slot now!', 'Chair khali hai — Apna 30-min slot abhi book karein!')}</p>
                     </>
                   )}
                 </div>

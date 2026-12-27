@@ -352,7 +352,7 @@ export function SalonProvider({ children }) {
     const record = {
       id: bookingId,
       tokenNumber: nextToken,
-      duration: 45,
+      duration: 30,
       status: 'Confirmed',
       paymentMethod: 'Cash',
       paymentStatus: 'Pending',

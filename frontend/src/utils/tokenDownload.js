@@ -120,7 +120,7 @@ export async function downloadTokenPng(booking, customTokenQr = null) {
     ['Customer', booking.customerName],
     ['Phone', booking.customerPhone],
     ['Service', booking.serviceName],
-    ['Duration', `${booking.duration || 45} min`],
+    ['Duration', `${booking.duration || 30} min`],
     ['Barber / Staff', booking.staffName],
   ];
 

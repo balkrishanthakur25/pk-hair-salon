@@ -39,8 +39,8 @@ export const WHY_CHOOSE_US = [
   },
   {
     id: 'time',
-    title: '45-Min Dedicated Slot',
-    description: 'Every booking reserves a dedicated 45-minute slot with zero rushing.',
+    title: '30-Min Dedicated Slot',
+    description: 'Every booking reserves a dedicated 30-minute slot with zero rushing (1:00–1:30 PM Lunch).',
   },
 ];
 
@@ -50,7 +50,7 @@ export const TESTIMONIALS = [
     name: 'Rohan Kashyap',
     service: 'Hair & Beard',
     rating: 5,
-    comment: 'Cleanest cut in Bastar. Very punctual 45-minute slot.',
+    comment: 'Cleanest cut in Bastar. Very punctual 30-minute slot.',
     date: 'Recent',
   },
   {

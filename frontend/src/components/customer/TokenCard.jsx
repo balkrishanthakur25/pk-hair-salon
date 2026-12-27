@@ -122,7 +122,7 @@ export default function TokenCard({ booking }) {
                 ['Customer', booking.customerName],
                 ['Phone', booking.customerPhone],
                 ['Service', booking.serviceName],
-                ['Duration', `${booking.duration || 45} min`],
+                ['Duration', `${booking.duration || 30} min`],
                 ['Barber / Staff', booking.staffName],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between border-b border-white/10 pb-1.5">

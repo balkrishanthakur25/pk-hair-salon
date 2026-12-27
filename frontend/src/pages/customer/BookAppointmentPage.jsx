@@ -108,7 +108,7 @@ export default function BookAppointmentPage() {
         return setError('Salon is currently closed (9:00 AM – 9:00 PM). Please select tomorrow or a future date.');
       }
     }
-    if (step === 4 && !time) return setError('Please select an available 45-minute time slot.');
+    if (step === 4 && !time) return setError('Please select an available 30-minute time slot.');
     if (step === 5) {
       if (!customer.fullName.trim() || !customer.phone.trim()) {
         return setError('Your Name and Phone Number are required.');
@@ -139,7 +139,7 @@ export default function BookAppointmentPage() {
       staffName: selectedStaff.name,
       date,
       time,
-      duration: 45,
+      duration: 30,
       price: finalPrice,
       notes: customer.notes.trim(),
     });
@@ -196,7 +196,7 @@ export default function BookAppointmentPage() {
                     ? `Booked: ${bookedBy} (#${bookedToken})`
                     : disabled
                     ? 'Unavailable'
-                    : `Token #${TIME_SLOTS_45_MIN.indexOf(slot) + 1} • 45m`}
+                    : `Token #${TIME_SLOTS_45_MIN.indexOf(slot) + 1} • 30m`}
                 </p>
               </button>
             );
@@ -220,7 +220,7 @@ export default function BookAppointmentPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Book Appointment</h1>
-            <p className="text-xs text-slate-500">45 mins per person • Instant Token</p>
+            <p className="text-xs text-slate-500">30 mins per person (1:00–1:30 PM Lunch) • Instant Token</p>
           </div>
           <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
             Step {step} of 7
@@ -291,7 +291,7 @@ export default function BookAppointmentPage() {
                     <div className="flex flex-1 flex-col justify-between p-3">
                       <div>
                         <p className="line-clamp-2 text-xs font-bold text-slate-900 sm:text-sm">{svc.name}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">45 mins</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">30 mins</p>
                       </div>
                       <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
                         <span className="text-sm font-extrabold text-[#1D4ED8] sm:text-base">₹{svc.price}</span>
@@ -311,7 +311,7 @@ export default function BookAppointmentPage() {
         {step === 2 && (
           <div>
             <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 2: Select Staff</h2>
-            <p className="mt-1 text-xs text-slate-500">Choose your barber to view their booked &amp; free 45-min slots.</p>
+            <p className="mt-1 text-xs text-slate-500">Choose your barber to view their booked &amp; free 30-min slots.</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
               {staff.filter((m) => m.active).map((member, idx) => {
                 const isSelected = staffId === member.id;
@@ -403,7 +403,7 @@ export default function BookAppointmentPage() {
           <div className="space-y-5">
             <div>
               <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-                Step 4: Select Time (45 Min / Person) — {selectedStaff.name}
+                Step 4: Select Time (30 Min / Person • 1:00–1:30 PM Lunch) — {selectedStaff.name}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 Green dot = Available • Red = Already booked (shows customer name &amp; token)
@@ -451,7 +451,7 @@ export default function BookAppointmentPage() {
           <div>
             <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 6: Booking Summary</h2>
             <div className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-5 text-sm">
-              <div className="flex justify-between"><span className="text-slate-500">Service</span><span className="font-semibold">{selectedService.name} (45 min)</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Service</span><span className="font-semibold">{selectedService.name} (30 min)</span></div>
               <div className="flex justify-between"><span className="text-slate-500">Barber</span><span className="font-semibold">{selectedStaff.name}</span></div>
               <div className="flex justify-between"><span className="text-slate-500">Date &amp; Time</span><span className="font-semibold">{date} at {time}</span></div>
               <div className="flex justify-between"><span className="text-slate-500">Customer</span><span className="font-semibold">{customer.fullName} ({customer.phone})</span></div>
