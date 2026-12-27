@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { QrCode, RotateCcw } from 'lucide-react';
+import { Crown, QrCode, RotateCcw, Star } from 'lucide-react';
 import royalLogo from '../../assets/pk-royal-logo.jpg';
 import { useSalon } from '../../context/SalonContext';
 
@@ -16,13 +16,34 @@ function formatFullDate(dateStr) {
   });
 }
 
-const STATUS_BADGE = {
-  Confirmed: 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300',
-  'In Progress': 'border-amber-400/40 bg-amber-500/15 text-amber-300',
-  Pending: 'border-amber-400/40 bg-amber-500/15 text-amber-200',
-  Completed: 'border-blue-400/40 bg-blue-500/15 text-blue-200',
-  Cancelled: 'border-red-400/40 bg-red-500/15 text-red-300',
-};
+function CornerOrnament({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      className={`pointer-events-none h-11 w-11 text-[#D4AF37] ${className}`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M4 58V18C4 10.268 10.268 4 18 4H58"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path
+        d="M10 46V20C10 14.477 14.477 10 20 10H46"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeOpacity="0.7"
+      />
+      <path
+        d="M16 16C18 10 26 10 28 15C22 15 19 19 19 25C13 23 13 18 16 16Z"
+        fill="currentColor"
+        fillOpacity="0.85"
+      />
+      <circle cx="8" cy="8" r="2.2" fill="#F7E29C" />
+    </svg>
+  );
+}
 
 export default function TokenCard({ booking }) {
   const { customTokenQr } = useSalon();
@@ -56,7 +77,9 @@ export default function TokenCard({ booking }) {
   const qrCaption =
     customTokenQr?.mode !== 'auto' && customTokenQr?.label
       ? customTokenQr.label
-      : 'Scan QR at salon desk';
+      : customTokenQr?.mode === 'upi' && customTokenQr?.upiId
+      ? `Scan & Pay • UPI: ${customTokenQr.upiId}`
+      : 'Scan & Verify at Salon Desk';
 
   return (
     <div
@@ -69,147 +92,208 @@ export default function TokenCard({ booking }) {
           setShowQrBack((prev) => !prev);
         }
       }}
-      className={`mx-auto w-full max-w-sm cursor-pointer overflow-hidden rounded-3xl border-2 bg-[#050505] text-white shadow-2xl transition-all duration-300 hover:shadow-[0_18px_45px_rgba(212,175,55,0.25)] ${
-        isAdvance ? 'border-red-500/80' : 'border-[#D4AF37]/80'
+      className={`relative mx-auto w-full max-w-sm cursor-pointer overflow-hidden rounded-[26px] border-2 bg-gradient-to-b from-[#081A33] via-[#051021] to-[#040A15] p-2.5 text-white shadow-[0_24px_60px_rgba(2,8,23,0.75)] transition-all duration-300 hover:shadow-[0_24px_65px_rgba(212,175,55,0.28)] ${
+        isAdvance ? 'border-red-400/90' : 'border-[#D4AF37]'
       }`}
     >
-      {!showQrBack ? (
-        /* FRONT OF TOKEN CARD */
-        <div>
-          <div className="relative bg-gradient-to-b from-[#07152E] via-[#050505] to-[#050505] px-6 pt-6 pb-4 text-center">
-            <div className="mx-auto h-20 w-20 overflow-hidden rounded-full border-2 border-[#D4AF37] bg-[#050505] shadow-[0_0_24px_rgba(212,175,55,0.28)]">
-              <img
-                src={royalLogo}
-                alt="PK HAIR SALON Royal Logo"
-                className="h-full w-full object-cover"
-              />
+      {/* Inner Gold Ornamental Frame */}
+      <div className="relative overflow-hidden rounded-[20px] border border-[#D4AF37]/65 bg-[radial-gradient(circle_at_50%_18%,rgba(212,175,55,0.14),transparent_55%)] px-4 pt-4 pb-5">
+        <CornerOrnament className="absolute top-1 left-1" />
+        <CornerOrnament className="absolute top-1 right-1 rotate-90" />
+        <CornerOrnament className="absolute bottom-1 left-1 -rotate-90" />
+        <CornerOrnament className="absolute right-1 bottom-1 rotate-180" />
+
+        {!showQrBack ? (
+          <div className="relative z-10">
+            {/* Top Crown + VIP TOKEN */}
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-2 text-[#D4AF37]">
+                <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#D4AF37]" />
+                <Crown size={18} className="fill-[#D4AF37] text-[#F7E29C]" />
+                <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#D4AF37]" />
+              </div>
+
+              <div className="mt-1 flex items-center justify-center gap-2">
+                <Star size={14} className="fill-[#F7E29C] text-[#D4AF37]" />
+                <span className="bg-gradient-to-b from-[#FFF1B8] via-[#D4AF37] to-[#9E751B] bg-clip-text text-xl font-black tracking-[0.14em] text-transparent">
+                  VIP TOKEN
+                </span>
+                <Star size={14} className="fill-[#F7E29C] text-[#D4AF37]" />
+              </div>
+
+              <div className="mx-auto mt-1 h-px w-32 bg-gradient-to-r from-transparent via-[#D4AF37]/75 to-transparent" />
             </div>
 
-            <h3 className="mt-3 text-lg font-extrabold tracking-[0.22em] text-[#D4AF37] uppercase">
-              PK HAIR SALON
-            </h3>
-            <p className="mt-0.5 text-[10px] font-semibold tracking-[0.22em] text-[#F5E6B3]/80 uppercase">
-              Royal Luxury • Turpura, Bastar
-            </p>
+            {/* Official Royal Logo with Gold Laurel Wings */}
+            <div className="mt-3 flex flex-col items-center text-center">
+              <div className="relative flex items-center justify-center">
+                <svg viewBox="0 0 40 60" className="h-14 w-9 -mr-1 text-[#D4AF37]" fill="currentColor" aria-hidden="true">
+                  <path d="M36 52C18 46 10 30 14 8C16 14 21 19 28 21C22 23 19 28 21 35C24 30 29 29 34 31C27 35 25 42 36 52Z" fillOpacity="0.78" />
+                </svg>
+                <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-[#F7E29C] bg-[#050505] shadow-[0_0_28px_rgba(212,175,55,0.4)]">
+                  <img
+                    src={royalLogo}
+                    alt="PK HAIR SALON Royal Logo"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <svg viewBox="0 0 40 60" className="h-14 w-9 -ml-1 scale-x-[-1] text-[#D4AF37]" fill="currentColor" aria-hidden="true">
+                  <path d="M36 52C18 46 10 30 14 8C16 14 21 19 28 21C22 23 19 28 21 35C24 30 29 29 34 31C27 35 25 42 36 52Z" fillOpacity="0.78" />
+                </svg>
+              </div>
 
-            {/* Prominent Token Number */}
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <span
-                className={`rounded-2xl border px-5 py-1.5 text-2xl font-black tracking-wider ${
+              <h3 className="mt-2 bg-gradient-to-b from-[#FFF1B8] via-[#D4AF37] to-[#B08320] bg-clip-text text-lg font-black tracking-[0.14em] text-transparent uppercase">
+                PK HAIR SALON
+              </h3>
+              <p className="text-[9px] font-semibold tracking-[0.22em] text-[#F5E6B3]/85 uppercase">
+                Royal Luxury • Turpura, Bastar
+              </p>
+            </div>
+
+            {/* Ornate TOKEN # Plaque */}
+            <div className="mx-auto mt-3.5 rounded-2xl border border-[#D4AF37]/80 bg-gradient-to-b from-[#0A1F3E]/95 to-[#050F20]/95 px-4 py-2.5 text-center shadow-[inset_0_0_18px_rgba(212,175,55,0.16)]">
+              <div
+                className={`text-3xl font-black tracking-wider ${
                   isAdvance
-                    ? 'border-red-400/60 bg-red-500/20 text-red-200'
-                    : 'border-[#D4AF37]/60 bg-gradient-to-r from-[#D4AF37]/20 to-[#07152E] text-[#F7E29C]'
+                    ? 'text-red-300'
+                    : 'bg-gradient-to-b from-[#FFF3C4] via-[#E5BE53] to-[#B38421] bg-clip-text text-transparent'
                 }`}
               >
                 TOKEN #{booking.tokenNumber}
-              </span>
+              </div>
+              <div className="mt-1 flex items-center justify-center gap-2 text-[11px] font-extrabold tracking-[0.22em] text-[#F5E6B3] uppercase">
+                <span className="h-px w-6 bg-[#D4AF37]/70" />
+                <span>{String(booking.status || 'Confirmed').toUpperCase()}</span>
+                <span className="h-px w-6 bg-[#D4AF37]/70" />
+              </div>
             </div>
 
-            <p className="mt-3 text-3xl font-black tracking-tight text-white">
-              {booking.time}
-            </p>
-            <p className={`mt-0.5 text-xs font-medium ${isAdvance ? 'text-red-300' : 'text-[#F5E6B3]'}`}>
-              {formatFullDate(booking.date)}
-            </p>
-          </div>
-
-          <div className="mx-5 border-t border-dashed border-[#D4AF37]/60" />
-
-          <div className="px-6 py-4 text-left">
-            <div className="space-y-2 text-xs">
-              {[
-                ['Booking ID', booking.id],
-                ['Customer', booking.customerName],
-                ['Phone', booking.customerPhone],
-                ['Service', booking.serviceName],
-                ['Duration', `${booking.duration || 30} min`],
-                ['Barber / Staff', booking.staffName],
-              ].map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between border-b border-white/10 pb-1.5">
-                  <span className="text-slate-400">{label}</span>
-                  <span className="font-bold text-white">{value}</span>
-                </div>
-              ))}
+            {/* Ornate Details Box */}
+            <div className="mt-3.5 rounded-xl border border-[#D4AF37]/60 bg-[#051225]/80 px-3.5 py-2.5 text-left">
+              <div className="space-y-1.5 text-[11.5px]">
+                {[
+                  ['Booking ID:', booking.id],
+                  ['Date:', formatFullDate(booking.date)],
+                  ['Time Slot:', `${booking.time} (${booking.duration || 30} min)`],
+                  ['Customer Name:', booking.customerName],
+                  ['Phone:', booking.customerPhone],
+                  ['Service:', booking.serviceName],
+                  ['Barber / Staff:', booking.staffName],
+                ].map(([label, value], idx, arr) => (
+                  <div
+                    key={label}
+                    className={`flex items-center justify-between gap-2 pb-1.5 ${
+                      idx < arr.length - 1 ? 'border-b border-[#D4AF37]/20' : 'pb-0'
+                    }`}
+                  >
+                    <span className="text-[#CBD5E1]">{label}</span>
+                    <span className="text-right font-bold text-white">{value}</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* Total + Click-to-Reveal QR Button */}
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#D4AF37]/50 bg-gradient-to-r from-[#07152E] to-[#0D1F42] px-4 py-3">
-              <div>
-                <span className="block text-[10px] font-bold tracking-widest text-[#D4AF37] uppercase">
+            {/* Total Amount + QR Code Box */}
+            <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-[#D4AF37]/75 bg-gradient-to-r from-[#071933] to-[#051021] p-3 shadow-[inset_0_0_16px_rgba(212,175,55,0.12)]">
+              <div className="min-w-0 flex-1 text-left">
+                <span className="block text-[10px] font-bold tracking-[0.16em] text-[#D4AF37] uppercase">
                   Total Amount
                 </span>
-                <span className="text-2xl font-black text-[#F7E29C]">₹{booking.price}</span>
+                <span className="mt-0.5 block bg-gradient-to-b from-[#FFF1B8] via-[#E5BE53] to-[#B0821E] bg-clip-text text-3xl font-black text-transparent">
+                  ₹{booking.price}
+                </span>
+                <p className="mt-1 truncate text-[10px] font-medium text-[#E2E8F0]">
+                  {qrCaption}
+                </p>
               </div>
+
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowQrBack(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F2C76B] px-3.5 py-2 text-[11px] font-extrabold text-[#050505] shadow-md transition hover:scale-105 active:scale-95"
+                title="Tap to enlarge QR"
+                className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-[#D4AF37] bg-[#FFFDF5] p-1 shadow-md transition hover:scale-105"
               >
-                <QrCode size={15} /> Show QR Code
+                {qrUrl ? (
+                  <img
+                    src={qrUrl}
+                    alt="Token QR Code"
+                    style={{
+                      transform: `translate(${customTokenQr?.offsetX || 0}%, ${customTokenQr?.offsetY || 0}%) scale(${customTokenQr?.zoom || 1})`,
+                    }}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[#051021]">
+                    <QrCode size={28} />
+                  </div>
+                )}
               </button>
             </div>
 
-            <div className="mt-3 text-center text-[10px] text-slate-400">
-              <p className="font-semibold text-[#F5E6B3]">
+            {/* Footer */}
+            <div className="mt-3.5 text-center">
+              <p className="text-[10.5px] font-bold text-[#F5E6B3]">
                 Contact: 9238790128 • Near Ram Mandir, Turpura, Bastar
               </p>
-              <p className="mt-0.5">Tap card to flip &amp; view QR Code on back</p>
+              <p className="mt-0.5 text-[10px] italic text-slate-300/80">
+                Kripya time se 5 minute pehle aayein. Dhanyavaad!
+              </p>
             </div>
           </div>
-        </div>
-      ) : (
-        /* BACK OF TOKEN CARD — FULL QR CODE */
-        <div className="flex min-h-[460px] flex-col items-center justify-between bg-gradient-to-b from-[#07152E] via-[#050505] to-[#050505] px-6 py-7 text-center">
-          <div>
-            <div className="mx-auto h-14 w-14 overflow-hidden rounded-full border-2 border-[#D4AF37] bg-[#050505]">
-              <img src={royalLogo} alt="PK HAIR SALON" className="h-full w-full object-cover" />
-            </div>
-            <h3 className="mt-2 text-base font-extrabold tracking-[0.2em] text-[#D4AF37] uppercase">
-              PK HAIR SALON
-            </h3>
-            <p className="mt-0.5 text-xs font-bold text-white">
-              TOKEN #{booking.tokenNumber} • {booking.customerName}
-            </p>
-            <p className="text-[11px] text-[#F5E6B3]">
-              {booking.date} at {booking.time}
-            </p>
-          </div>
-
-          <div className="my-4 h-48 w-48 overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-[#FFFDF5] p-2 shadow-[0_0_30px_rgba(212,175,55,0.28)]">
-            {qrUrl ? (
-              <img
-                src={qrUrl}
-                alt="Token Verification QR Code"
-                style={{
-                  transform: `translate(${customTokenQr?.offsetX || 0}%, ${customTokenQr?.offsetY || 0}%) scale(${customTokenQr?.zoom || 1})`,
-                }}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-xs font-bold text-slate-600">
-                Generating QR...
+        ) : (
+          /* BACK OF TOKEN CARD — FULL ENLARGED QR CODE */
+          <div className="relative z-10 flex min-h-[470px] flex-col items-center justify-between py-5 text-center">
+            <div>
+              <div className="mx-auto h-14 w-14 overflow-hidden rounded-full border-2 border-[#D4AF37] bg-[#050505]">
+                <img src={royalLogo} alt="PK HAIR SALON" className="h-full w-full object-cover" />
               </div>
-            )}
-          </div>
+              <h3 className="mt-2 text-base font-black tracking-[0.18em] text-[#D4AF37] uppercase">
+                PK HAIR SALON
+              </h3>
+              <p className="mt-0.5 text-xs font-bold text-white">
+                VIP TOKEN #{booking.tokenNumber} • {booking.customerName}
+              </p>
+              <p className="text-[11px] text-[#F5E6B3]">
+                {booking.date} at {booking.time}
+              </p>
+            </div>
 
-          <div className="w-full space-y-3">
-            <p className="text-xs font-bold text-[#F7E29C]">{qrCaption}</p>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowQrBack(false);
-              }}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37]/50 bg-white/10 py-2.5 text-xs font-bold text-white transition hover:bg-white/20"
-            >
-              <RotateCcw size={14} /> Back to Token Details
-            </button>
+            <div className="my-4 h-52 w-52 overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-[#FFFDF5] p-2.5 shadow-[0_0_32px_rgba(212,175,55,0.32)]">
+              {qrUrl ? (
+                <img
+                  src={qrUrl}
+                  alt="Token Verification QR Code"
+                  style={{
+                    transform: `translate(${customTokenQr?.offsetX || 0}%, ${customTokenQr?.offsetY || 0}%) scale(${customTokenQr?.zoom || 1})`,
+                  }}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs font-bold text-slate-600">
+                  Generating QR...
+                </div>
+              )}
+            </div>
+
+            <div className="w-full space-y-3 px-2">
+              <p className="text-xs font-bold text-[#F7E29C]">{qrCaption}</p>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowQrBack(false);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37]/70 bg-[#D4AF37]/15 px-4 py-2 text-xs font-bold text-[#F7E29C] transition hover:bg-[#D4AF37]/25"
+              >
+                <RotateCcw size={13} /> Back to VIP Token
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

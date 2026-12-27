@@ -43,115 +43,190 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImage = false) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 620;
-  canvas.height = 1040;
-  const ctx = canvas.getContext('2d');
-
-  // Deep Black card background
-  ctx.fillStyle = '#050505';
-  ctx.fillRect(0, 0, 620, 1040);
-
-  // Royal Navy top gradient
-  const headerGrad = ctx.createLinearGradient(0, 0, 0, 290);
-  headerGrad.addColorStop(0, '#07152E');
-  headerGrad.addColorStop(1, '#050505');
-  ctx.fillStyle = headerGrad;
-  ctx.fillRect(0, 0, 620, 290);
-
-  // Gold outer border
+function drawCornerFlourish(ctx, x, y, sx, sy) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
   ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 5;
-  drawRoundedRect(ctx, 10, 10, 600, 1020, 28);
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, 44);
+  ctx.lineTo(0, 12);
+  ctx.quadraticCurveTo(0, 0, 12, 0);
+  ctx.lineTo(44, 0);
   ctx.stroke();
 
-  // Official circular PK Hair Salon logo
+  ctx.fillStyle = '#F7E29C';
+  ctx.beginPath();
+  ctx.arc(10, 10, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(212,175,55,0.65)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(16, 26);
+  ctx.quadraticCurveTo(16, 16, 26, 16);
+  ctx.stroke();
+  ctx.restore();
+}
+
+async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImage = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 1120;
+  const ctx = canvas.getContext('2d');
+
+  // Royal Navy-Black gradient background
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, 1120);
+  bgGrad.addColorStop(0, '#081A33');
+  bgGrad.addColorStop(0.5, '#051021');
+  bgGrad.addColorStop(1, '#040A15');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 640, 1120);
+
+  // Subtle golden glow behind logo
+  const glow = ctx.createRadialGradient(320, 220, 10, 320, 220, 260);
+  glow.addColorStop(0, 'rgba(212, 175, 55, 0.18)');
+  glow.addColorStop(1, 'rgba(212, 175, 55, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 640, 520);
+
+  // Double gold border frame
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 4;
+  drawRoundedRect(ctx, 14, 14, 612, 1092, 28);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+  ctx.lineWidth = 1.5;
+  drawRoundedRect(ctx, 24, 24, 592, 1072, 22);
+  ctx.stroke();
+
+  // Four ornamental corners
+  drawCornerFlourish(ctx, 32, 32, 1, 1);
+  drawCornerFlourish(ctx, 608, 32, -1, 1);
+  drawCornerFlourish(ctx, 32, 1088, 1, -1);
+  drawCornerFlourish(ctx, 608, 1088, -1, -1);
+
+  // Top Crown + ★ VIP TOKEN ★
+  ctx.textAlign = 'center';
+  const goldTextGrad = ctx.createLinearGradient(200, 54, 440, 110);
+  goldTextGrad.addColorStop(0, '#FFF1B8');
+  goldTextGrad.addColorStop(0.5, '#D4AF37');
+  goldTextGrad.addColorStop(1, '#B0821E');
+
+  ctx.fillStyle = '#F7E29C';
+  ctx.font = 'bold 20px Inter, Arial, sans-serif';
+  ctx.fillText('👑', 320, 68);
+
+  ctx.fillStyle = goldTextGrad;
+  ctx.font = '900 34px Inter, Arial, sans-serif';
+  ctx.fillText('★  VIP TOKEN  ★', 320, 108);
+
+  // Ornamental line under VIP TOKEN
+  ctx.strokeStyle = 'rgba(212,175,55,0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(190, 124);
+  ctx.lineTo(450, 124);
+  ctx.stroke();
+
+  // Official circular PK Hair Salon logo + golden laurel arcs
+  ctx.strokeStyle = 'rgba(212,175,55,0.7)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(320, 206, 74, Math.PI * 0.72, Math.PI * 1.28);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(320, 206, 74, -Math.PI * 0.28, Math.PI * 0.28);
+  ctx.stroke();
+
   const logoImg = await loadImage(royalLogo);
   if (logoImg) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(310, 86, 56, 0, Math.PI * 2);
+    ctx.arc(320, 206, 58, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(logoImg, 254, 30, 112, 112);
+    ctx.drawImage(logoImg, 262, 148, 116, 116);
     ctx.restore();
 
-    ctx.strokeStyle = '#D4AF37';
+    ctx.strokeStyle = '#F7E29C';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(310, 86, 57, 0, Math.PI * 2);
+    ctx.arc(320, 206, 59, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#D4AF37';
-  ctx.font = 'bold 26px Inter, Arial, sans-serif';
-  ctx.fillText('PK HAIR SALON', 310, 178);
+  ctx.fillStyle = goldTextGrad;
+  ctx.font = '900 28px Inter, Arial, sans-serif';
+  ctx.fillText('PK HAIR SALON', 320, 298);
 
   ctx.fillStyle = '#F5E6B3';
   ctx.font = '600 13px Inter, Arial, sans-serif';
-  ctx.fillText('ROYAL LUXURY  •  TURPURA, BASTAR', 310, 202);
+  ctx.fillText('ROYAL LUXURY  •  TURPURA, BASTAR', 320, 322);
 
-  // Token pill + Time + Date
-  ctx.fillStyle = '#F7E29C';
-  ctx.font = 'bold 28px Inter, Arial, sans-serif';
-  ctx.fillText(`TOKEN #${booking.tokenNumber}  •  ${String(booking.status || 'Confirmed').toUpperCase()}`, 310, 254);
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 54px Inter, Arial, sans-serif';
-  ctx.fillText(booking.time, 310, 326);
-
-  ctx.fillStyle = '#F5E6B3';
-  ctx.font = '600 17px Inter, Arial, sans-serif';
-  ctx.fillText(formatFullDate(booking.date), 310, 360);
-
-  // Gold dashed divider
-  ctx.save();
+  // Ornate TOKEN # Plaque
+  ctx.fillStyle = 'rgba(10, 31, 62, 0.92)';
+  drawRoundedRect(ctx, 88, 344, 464, 102, 18);
+  ctx.fill();
   ctx.strokeStyle = '#D4AF37';
   ctx.lineWidth = 2;
-  ctx.setLineDash([8, 8]);
-  ctx.beginPath();
-  ctx.moveTo(36, 392);
-  ctx.lineTo(584, 392);
   ctx.stroke();
-  ctx.restore();
 
-  // Detail rows
+  ctx.fillStyle = goldTextGrad;
+  ctx.font = '900 48px Inter, Arial, sans-serif';
+  ctx.fillText(`TOKEN #${booking.tokenNumber}`, 320, 400);
+
+  ctx.fillStyle = '#F5E6B3';
+  ctx.font = 'bold 17px Inter, Arial, sans-serif';
+  ctx.fillText(`—  ${String(booking.status || 'Confirmed').toUpperCase()}  —`, 320, 430);
+
+  // Ornate Details Box
+  ctx.fillStyle = 'rgba(5, 18, 37, 0.85)';
+  drawRoundedRect(ctx, 48, 468, 544, 344, 16);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.7)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
   const rows = [
-    ['Booking ID', booking.id],
-    ['Customer', booking.customerName],
-    ['Phone', booking.customerPhone],
-    ['Service', booking.serviceName],
-    ['Duration', `${booking.duration || 30} min`],
-    ['Barber / Staff', booking.staffName],
+    ['Booking ID:', booking.id],
+    ['Date:', formatFullDate(booking.date)],
+    ['Time Slot:', `${booking.time} (${booking.duration || 30} min)`],
+    ['Customer Name:', booking.customerName],
+    ['Phone:', booking.customerPhone],
+    ['Service:', booking.serviceName],
+    ['Barber / Staff:', booking.staffName],
   ];
 
-  let y = 442;
-  rows.forEach(([label, val]) => {
+  let y = 508;
+  rows.forEach(([label, val], idx) => {
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '500 18px Inter, Arial, sans-serif';
-    ctx.fillText(label, 46, y);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '500 17px Inter, Arial, sans-serif';
+    ctx.fillText(label, 72, y);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 19px Inter, Arial, sans-serif';
-    ctx.fillText(String(val), 574, y);
+    ctx.font = 'bold 18px Inter, Arial, sans-serif';
+    ctx.fillText(String(val), 568, y);
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(46, y + 18);
-    ctx.lineTo(574, y + 18);
-    ctx.stroke();
+    if (idx < rows.length - 1) {
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(72, y + 16);
+      ctx.lineTo(568, y + 16);
+      ctx.stroke();
+    }
 
-    y += 50;
+    y += 46;
   });
 
-  // Royal Navy & Gold Total + QR box
-  ctx.fillStyle = '#07152E';
-  drawRoundedRect(ctx, 42, 760, 536, 150, 20);
+  // Total Amount + QR Box
+  ctx.fillStyle = '#071933';
+  drawRoundedRect(ctx, 48, 834, 544, 154, 18);
   ctx.fill();
   ctx.strokeStyle = '#D4AF37';
   ctx.lineWidth = 2;
@@ -160,21 +235,22 @@ async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImag
   ctx.textAlign = 'left';
   ctx.fillStyle = '#D4AF37';
   ctx.font = 'bold 14px Inter, Arial, sans-serif';
-  ctx.fillText('TOTAL AMOUNT', 66, 804);
+  ctx.fillText('TOTAL AMOUNT', 74, 874);
 
-  ctx.fillStyle = '#F7E29C';
-  ctx.font = 'bold 42px Inter, Arial, sans-serif';
-  ctx.fillText(`₹${booking.price}`, 66, 856);
+  ctx.fillStyle = goldTextGrad;
+  ctx.font = '900 46px Inter, Arial, sans-serif';
+  ctx.fillText(`₹${booking.price}`, 74, 928);
 
-  ctx.fillStyle = '#CBD5E1';
-  ctx.font = '500 14px Inter, Arial, sans-serif';
-  ctx.fillText(
+  const caption =
     customTokenQr?.mode !== 'auto' && customTokenQr?.label
       ? customTokenQr.label
-      : 'Scan QR at salon desk',
-    66,
-    888
-  );
+      : customTokenQr?.mode === 'upi' && customTokenQr?.upiId
+      ? `Scan & Pay • UPI: ${customTokenQr.upiId}`
+      : 'Scan & Verify at Salon Desk';
+
+  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '500 14px Inter, Arial, sans-serif';
+  ctx.fillText(caption, 74, 962);
 
   // QR Code
   try {
@@ -187,7 +263,7 @@ async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImag
           ? `upi://pay?pa=${encodeURIComponent(customTokenQr.upiId.trim())}&pn=${encodeURIComponent('PK HAIR SALON')}&am=${booking.price}&cu=INR&tn=${encodeURIComponent(`Token #${booking.tokenNumber}`)}`
           : `PK HAIR SALON | TOKEN #${booking.tokenNumber} | ID:${booking.id} | ${booking.customerName} | ${booking.serviceName} | ${booking.staffName} | ${booking.date} ${booking.time}`;
       qrDataUrl = await QRCode.toDataURL(payload, {
-        width: 120,
+        width: 130,
         margin: 1,
         color: { dark: '#050505', light: '#FFFDF5' },
       });
@@ -195,18 +271,22 @@ async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImag
     const qrImg = await loadImage(qrDataUrl);
     if (qrImg) {
       ctx.fillStyle = '#FFFDF5';
-      drawRoundedRect(ctx, 444, 776, 118, 118, 12);
+      drawRoundedRect(ctx, 452, 850, 122, 122, 12);
       ctx.fill();
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
       ctx.save();
-      drawRoundedRect(ctx, 449, 781, 108, 108, 8);
+      drawRoundedRect(ctx, 457, 855, 112, 112, 8);
       ctx.clip();
       const zoom = Number(customTokenQr?.zoom || 1);
-      const ox = (Number(customTokenQr?.offsetX || 0) / 100) * 108;
-      const oy = (Number(customTokenQr?.offsetY || 0) / 100) * 108;
-      const dw = 108 * zoom;
-      const dh = 108 * zoom;
-      const dx = 449 + (108 - dw) / 2 + ox;
-      const dy = 781 + (108 - dh) / 2 + oy;
+      const ox = (Number(customTokenQr?.offsetX || 0) / 100) * 112;
+      const oy = (Number(customTokenQr?.offsetY || 0) / 100) * 112;
+      const dw = 112 * zoom;
+      const dh = 112 * zoom;
+      const dx = 457 + (112 - dw) / 2 + ox;
+      const dy = 855 + (112 - dh) / 2 + oy;
       ctx.drawImage(qrImg, dx, dy, dw, dh);
       ctx.restore();
     }
@@ -217,12 +297,12 @@ async function drawTokenCanvas(booking, customTokenQr = null, skipExternalQrImag
   // Footer contact
   ctx.textAlign = 'center';
   ctx.fillStyle = '#F5E6B3';
-  ctx.font = '600 15px Inter, Arial, sans-serif';
-  ctx.fillText('Contact: 9238790128  •  Near Ram Mandir, Turpura, Bastar', 310, 956);
+  ctx.font = 'bold 15px Inter, Arial, sans-serif';
+  ctx.fillText('Contact: 9238790128  •  Near Ram Mandir, Turpura, Bastar', 320, 1028);
 
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '500 14px Inter, Arial, sans-serif';
-  ctx.fillText('Kripya time se 5 minute pehle aayein. Dhanyavaad!', 310, 988);
+  ctx.font = 'italic 14px Inter, Arial, sans-serif';
+  ctx.fillText('Kripya time se 5 minute pehle aayein. Dhanyavaad!', 320, 1058);
 
   return canvas;
 }
@@ -249,7 +329,6 @@ async function generateTokenPngBlob(booking, customTokenQr = null) {
     const canvas = await drawTokenCanvas(booking, customTokenQr, false);
     return await canvasToPngBlob(canvas);
   } catch {
-    // Fallback without external QR image in case of CORS tainting
     const safeCanvas = await drawTokenCanvas(booking, customTokenQr, true);
     return await canvasToPngBlob(safeCanvas);
   }
@@ -272,14 +351,13 @@ function triggerBlobDownload(blob, filename) {
 }
 
 /**
- * Generates and downloads a Royal Black & Gold PNG Token Card reliably across Desktop, Android, iOS & PWA.
+ * Generates and downloads a Royal VIP Gold & Navy PNG Token Card reliably across Desktop, Android, iOS & PWA.
  */
 export async function downloadTokenPng(booking, customTokenQr = null) {
   if (!booking) return { ok: false };
-  const filename = `PK-Hair-Salon-Token-${booking.tokenNumber}.png`;
+  const filename = `PK-Hair-Salon-VIP-Token-${booking.tokenNumber}.png`;
   const blob = await generateTokenPngBlob(booking, customTokenQr);
 
-  // Use native file share sheet if download attribute is unsupported (e.g. iOS standalone PWA)
   const isIosStandalone =
     typeof window !== 'undefined' &&
     /iPad|iPhone|iPod/.test(navigator.userAgent) &&
@@ -290,8 +368,8 @@ export async function downloadTokenPng(booking, customTokenQr = null) {
     if (navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: `PK Hair Salon Token #${booking.tokenNumber}`,
-        text: `Token #${booking.tokenNumber} • ${booking.date} at ${booking.time}`,
+        title: `PK Hair Salon VIP Token #${booking.tokenNumber}`,
+        text: `VIP Token #${booking.tokenNumber} • ${booking.date} at ${booking.time}`,
       });
       return { ok: true, method: 'share' };
     }
@@ -306,7 +384,7 @@ export async function downloadTokenPng(booking, customTokenQr = null) {
  */
 export async function saveTokenToGallery(booking, customTokenQr = null) {
   if (!booking) return { ok: false };
-  const filename = `PK-Hair-Salon-Token-${booking.tokenNumber}.png`;
+  const filename = `PK-Hair-Salon-VIP-Token-${booking.tokenNumber}.png`;
   const blob = await generateTokenPngBlob(booking, customTokenQr);
 
   if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
@@ -315,8 +393,8 @@ export async function saveTokenToGallery(booking, customTokenQr = null) {
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: `PK Hair Salon Token #${booking.tokenNumber}`,
-          text: `PK Hair Salon • Token #${booking.tokenNumber} (${booking.date} at ${booking.time})`,
+          title: `PK Hair Salon VIP Token #${booking.tokenNumber}`,
+          text: `PK Hair Salon • VIP Token #${booking.tokenNumber} (${booking.date} at ${booking.time})`,
         });
         return { ok: true, method: 'gallery-share' };
       }
