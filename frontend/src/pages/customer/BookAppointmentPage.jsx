@@ -1,0 +1,562 @@
+import React, { useMemo, useState } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import confetti from 'canvas-confetti';
+import {
+  Check, Calendar, ArrowRight, ArrowLeft,
+  Download, Phone, AlertCircle, Bell, Sun, Sunset, Moon, Share2, MessageCircle, Printer
+} from 'lucide-react';
+import { useSalon, isValidIndianPhone, normalizeIndianPhone } from '../../context/SalonContext';
+import { TIME_SLOTS_45_MIN } from '../../data/bookings';
+import { downloadTokenPng } from '../../utils/tokenDownload';
+import TokenCard from '../../components/customer/TokenCard';
+
+const STEPS = ['Service', 'Staff', 'Date', 'Time', 'Details', 'Summary', 'Token'];
+
+const parseTimeToMinutes = (slot) => {
+  const [time, period] = slot.split(' ');
+  let [hours, minutes] = time.split(':').map(Number);
+  if (period === 'PM' && hours !== 12) hours += 12;
+  if (period === 'AM' && hours === 12) hours = 0;
+  return hours * 60 + minutes;
+};
+
+const getNext7Days = () => {
+  const days = [];
+  const now = new Date();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() + i);
+    const iso = d.toISOString().slice(0, 10);
+    const tag = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short' });
+    const dayNum = d.getDate();
+    const month = d.toLocaleDateString('en-IN', { month: 'short' });
+    days.push({ iso, tag, dayNum, month });
+  }
+  return days;
+};
+
+export default function BookAppointmentPage() {
+  const [searchParams] = useSearchParams();
+  const {
+    business, services, staff, bookings, addBooking, customerUser,
+    shareDiscountUnlocked, unlockShareDiscount, triggerVibration, isSalonOpen: salonOpen, triggerLoading,
+    customTokenQr
+  } = useSalon();
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const quickDates = useMemo(() => getNext7Days(), []);
+
+  const initialServiceId = searchParams.get('service') || services[0]?.id || '';
+  const initialStaffId = searchParams.get('staff') || staff[0]?.id || 'stf-1';
+  const initialStep = Number(searchParams.get('step')) === 3 ? 3 : 1;
+
+  const [step, setStep] = useState(initialStep);
+  const [serviceId, setServiceId] = useState(initialServiceId);
+  const [staffId, setStaffId] = useState(initialStaffId);
+  const [date, setDate] = useState(salonOpen ? todayStr : quickDates[1].iso);
+  const [time, setTime] = useState('');
+  const [customer, setCustomer] = useState({
+    fullName: customerUser.isLoggedIn ? customerUser.name : '',
+    phone: customerUser.isLoggedIn ? customerUser.phone : '',
+    notes: '',
+  });
+  const [error, setError] = useState('');
+  const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+  const selectedService = services.find((s) => s.id === serviceId) || services[0];
+  const selectedStaff = staff.find((m) => m.id === staffId) || staff[0];
+  const discountAmount = shareDiscountUnlocked ? Math.round(selectedService.price * 0.1) : 0;
+  const finalPrice = Math.max(0, selectedService.price - discountAmount);
+
+  const slotList = useMemo(() => {
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+    return TIME_SLOTS_45_MIN.map((slot) => {
+      const slotMinutes = parseTimeToMinutes(slot);
+      const isPastToday = date === todayStr && slotMinutes <= currentMinutes;
+      const closedToday = date === todayStr && !salonOpen;
+
+      const existing = bookings.find(
+        (b) =>
+          b.staffId === staffId &&
+          b.date === date &&
+          b.time === slot &&
+          b.status !== 'Cancelled'
+      );
+
+      const periodGroup =
+        slotMinutes < 12 * 60 ? 'Morning' : slotMinutes < 17 * 60 ? 'Afternoon' : 'Evening';
+
+      return {
+        slot,
+        periodGroup,
+        disabled: isPastToday || closedToday || Boolean(existing),
+        bookedBy: existing ? existing.customerName.split(' ')[0] : null,
+        bookedToken: existing ? existing.tokenNumber : null,
+      };
+    });
+  }, [bookings, staffId, date, todayStr, salonOpen]);
+
+  const handleNext = () => {
+    setError('');
+    if (step === 1 && !serviceId) return setError('Please select a service.');
+    if (step === 2 && !staffId) return setError('Please select PRAHLAD SEN or NIRMAL SEN.');
+    if (step === 3) {
+      if (!date || date < todayStr) return setError('Please choose today or a future date.');
+      if (date === todayStr && !salonOpen) {
+        return setError('Salon is currently closed (9:00 AM – 9:00 PM). Please select tomorrow or a future date.');
+      }
+    }
+    if (step === 4 && !time) return setError('Please select an available 45-minute time slot.');
+    if (step === 5) {
+      if (!customer.fullName.trim() || !customer.phone.trim()) {
+        return setError('Your Name and Phone Number are required.');
+      }
+      if (!isValidIndianPhone(customer.phone)) {
+        return setError('Please enter a valid 10-digit Indian mobile number (starting with 6-9).');
+      }
+    }
+    setStep((s) => Math.min(7, s + 1));
+  };
+
+  const handleConfirm = () => {
+    const conflict = bookings.find(
+      (b) => b.staffId === staffId && b.date === date && b.time === time && b.status !== 'Cancelled'
+    );
+    if (conflict) {
+      setError(`This slot was just booked by ${conflict.customerName.split(' ')[0]}. Please pick another time.`);
+      setStep(4);
+      return;
+    }
+
+    const created = addBooking({
+      customerName: customer.fullName.trim(),
+      customerPhone: normalizeIndianPhone(customer.phone),
+      serviceId: selectedService.id,
+      serviceName: selectedService.name,
+      staffId: selectedStaff.id,
+      staffName: selectedStaff.name,
+      date,
+      time,
+      duration: 45,
+      price: finalPrice,
+      notes: customer.notes.trim(),
+    });
+    setConfirmedBooking(created);
+    triggerLoading('GENERATING ROYAL TOKEN', 1550);
+    setStep(7);
+
+    // Celebration Launcher + Phone Vibration
+    triggerVibration([150, 80, 180]);
+    try {
+      confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+    } catch {
+      // ignore if canvas unavailable
+    }
+  };
+
+  const renderSlotGroup = (title, Icon, groupName) => {
+    const items = slotList.filter((s) => s.periodGroup === groupName);
+    return (
+      <div key={groupName} className="space-y-2.5">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-slate-600 uppercase">
+          <Icon size={15} className="text-[#2563EB]" />
+          <span>{title}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {items.map(({ slot, disabled, bookedBy, bookedToken }) => {
+            const isSelected = time === slot;
+            return (
+              <button
+                key={slot}
+                type="button"
+                disabled={disabled}
+                onClick={() => setTime(slot)}
+                className={`relative rounded-2xl border p-3 text-left transition-all duration-200 ${
+                  bookedBy
+                    ? 'cursor-not-allowed border-red-200 bg-red-50/80 text-red-700'
+                    : disabled
+                    ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
+                    : isSelected
+                    ? 'border-[#1D4ED8] bg-gradient-to-r from-[#0F2859] to-[#2563EB] text-white shadow-md scale-[1.02]'
+                    : 'border-blue-100 bg-gradient-to-b from-white to-[#F8FAFF] text-slate-800 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold">{slot}</span>
+                  {isSelected ? (
+                    <Check size={14} className="text-white" />
+                  ) : !disabled ? (
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  ) : null}
+                </div>
+                <p className={`mt-1 truncate text-[11px] font-medium ${isSelected ? 'text-blue-100' : bookedBy ? 'text-red-600' : 'text-slate-500'}`}>
+                  {bookedBy
+                    ? `Booked: ${bookedBy} (#${bookedToken})`
+                    : disabled
+                    ? 'Unavailable'
+                    : `Token #${TIME_SLOTS_45_MIN.indexOf(slot) + 1} • 45m`}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      {!salonOpen && (
+        <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+          <AlertCircle size={18} className="shrink-0" />
+          <span>Salon is Closed right now (9:00 AM – 9:00 PM). Same-day booking is closed; select tomorrow or an upcoming date.</span>
+        </div>
+      )}
+
+      {/* Stepper Card */}
+      <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Book Appointment</h1>
+            <p className="text-xs text-slate-500">45 mins per person • Instant Token</p>
+          </div>
+          <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
+            Step {step} of 7
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-7 gap-1 sm:gap-2">
+          {STEPS.map((label, idx) => {
+            const num = idx + 1;
+            const active = step === num;
+            const done = step > num;
+            return (
+              <div key={label} className="text-center">
+                <div
+                  className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition sm:h-8 sm:w-8 ${
+                    done
+                      ? 'bg-emerald-500 text-white'
+                      : active
+                      ? 'bg-gradient-to-r from-[#0F2859] to-[#2563EB] text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  {done ? <Check size={13} /> : num}
+                </div>
+                <span className={`mt-1 hidden text-[11px] sm:block ${active ? 'font-bold text-[#1D4ED8]' : 'text-slate-400'}`}>
+                  {label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+          {error}
+        </div>
+      )}
+
+      {/* Main Step Card */}
+      <div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-6">
+        {/* Step 1: 2 Cards Per Row on Mobile, 3-4 on Desktop */}
+        {step === 1 && (
+          <div>
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 1: Select Service</h2>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {services.filter((s) => s.active).map((svc) => {
+                const isSelected = serviceId === svc.id;
+                return (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    onClick={() => setServiceId(svc.id)}
+                    className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition-all duration-200 ${
+                      isSelected
+                        ? 'border-[#2563EB] bg-gradient-to-b from-[#EFF6FF] to-white shadow-md ring-2 ring-blue-500/20'
+                        : 'border-blue-100 bg-white hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm'
+                    }`}
+                  >
+                    <div className="relative h-24 w-full overflow-hidden bg-slate-100 sm:h-32">
+                      <img src={svc.image} alt={svc.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                      {isSelected && (
+                        <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm">
+                          <Check size={13} />
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-3">
+                      <div>
+                        <p className="line-clamp-2 text-xs font-bold text-slate-900 sm:text-sm">{svc.name}</p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">45 mins</p>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
+                        <span className="text-sm font-extrabold text-[#1D4ED8] sm:text-base">₹{svc.price}</span>
+                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-[#2563EB]' : 'text-slate-400'}`}>
+                          {isSelected ? 'Selected' : 'Tap'}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Select Staff (PRAHLAD SEN & NIRMAL SEN) */}
+        {step === 2 && (
+          <div>
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 2: Select Staff</h2>
+            <p className="mt-1 text-xs text-slate-500">Choose your barber to view their booked &amp; free 45-min slots.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+              {staff.filter((m) => m.active).map((member, idx) => {
+                const isSelected = staffId === member.id;
+                return (
+                  <button
+                    key={member.id}
+                    type="button"
+                    onClick={() => {
+                      setStaffId(member.id);
+                      setTime('');
+                    }}
+                    className={`flex flex-col items-center gap-3 rounded-2xl border p-3.5 text-center transition-all duration-200 sm:flex-row sm:p-4 sm:text-left ${
+                      isSelected
+                        ? 'border-[#2563EB] bg-gradient-to-br from-[#EFF6FF] to-white shadow-md ring-2 ring-blue-500/20'
+                        : 'border-blue-100 bg-white hover:-translate-y-0.5 hover:border-blue-300'
+                    }`}
+                  >
+                    <img src={member.image} alt={member.name} className="h-20 w-20 shrink-0 rounded-2xl object-cover object-top shadow-xs sm:h-16 sm:w-16" />
+                    <div>
+                      <span className="text-[10px] font-bold text-[#2563EB]">STAFF #{idx + 1}</span>
+                      <p className="text-sm font-bold text-slate-900 sm:text-base">{member.name}</p>
+                      <p className="text-[11px] text-slate-500">{member.position}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 3: Interactive Visual Date Cards + Custom Date Input */}
+        {step === 3 && (
+          <div>
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 3: Select Date</h2>
+            <p className="mt-1 text-xs text-slate-500">Tap a date below or pick another upcoming date.</p>
+
+            <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-7">
+              {quickDates.map((d) => {
+                const closedToday = d.iso === todayStr && !salonOpen;
+                const isSelected = date === d.iso;
+                return (
+                  <button
+                    key={d.iso}
+                    type="button"
+                    disabled={closedToday}
+                    onClick={() => {
+                      setDate(d.iso);
+                      setTime('');
+                    }}
+                    className={`flex flex-col items-center justify-center rounded-2xl border py-3 px-2 transition-all duration-200 ${
+                      closedToday
+                        ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
+                        : isSelected
+                        ? 'border-[#1D4ED8] bg-gradient-to-b from-[#0F2859] to-[#2563EB] text-white shadow-md scale-[1.03]'
+                        : 'border-blue-100 bg-gradient-to-b from-white to-[#F8FAFF] text-slate-800 hover:-translate-y-0.5 hover:border-blue-300'
+                    }`}
+                  >
+                    <span className={`text-[10px] font-semibold uppercase ${isSelected ? 'text-blue-100' : 'text-slate-500'}`}>
+                      {closedToday ? 'Closed' : d.tag}
+                    </span>
+                    <span className="mt-1 text-xl font-extrabold">{d.dayNum}</span>
+                    <span className={`text-[11px] font-medium ${isSelected ? 'text-blue-100' : 'text-slate-500'}`}>
+                      {d.month}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-3.5">
+              <Calendar size={16} className="text-[#2563EB]" />
+              <span className="text-xs font-semibold text-slate-700">Or pick custom date:</span>
+              <input
+                type="date"
+                min={todayStr}
+                value={date}
+                onChange={(e) => {
+                  setDate(e.target.value);
+                  setTime('');
+                }}
+                className="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:border-[#2563EB] focus:outline-none"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Categorized Time Slots (Morning, Afternoon, Evening) */}
+        {step === 4 && (
+          <div className="space-y-5">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                Step 4: Select Time (45 Min / Person) — {selectedStaff.name}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Green dot = Available • Red = Already booked (shows customer name &amp; token)
+              </p>
+            </div>
+
+            {renderSlotGroup('Morning (9:00 AM – 12:00 PM)', Sun, 'Morning')}
+            {renderSlotGroup('Afternoon (12:00 PM – 5:00 PM)', Sunset, 'Afternoon')}
+            {renderSlotGroup('Evening (5:00 PM – 9:00 PM)', Moon, 'Evening')}
+          </div>
+        )}
+
+        {/* Step 5: Details */}
+        {step === 5 && (
+          <div>
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 5: Your Details</h2>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <input
+                type="text"
+                placeholder="FULL NAME *"
+                value={customer.fullName}
+                onChange={(e) => setCustomer({ ...customer, fullName: e.target.value.toUpperCase() })}
+                className="rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm uppercase text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              />
+              <input
+                type="tel"
+                placeholder="10-Digit Phone Number *"
+                value={customer.phone}
+                onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
+                className="rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              />
+              <textarea
+                rows={3}
+                placeholder="Notes (Optional)"
+                value={customer.notes}
+                onChange={(e) => setCustomer({ ...customer, notes: e.target.value })}
+                className="rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none sm:col-span-2"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 6: Summary */}
+        {step === 6 && (
+          <div>
+            <h2 className="text-base font-bold text-slate-900 sm:text-lg">Step 6: Booking Summary</h2>
+            <div className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-5 text-sm">
+              <div className="flex justify-between"><span className="text-slate-500">Service</span><span className="font-semibold">{selectedService.name} (45 min)</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Barber</span><span className="font-semibold">{selectedStaff.name}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Date &amp; Time</span><span className="font-semibold">{date} at {time}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">Customer</span><span className="font-semibold">{customer.fullName} ({customer.phone})</span></div>
+              {shareDiscountUnlocked && (
+                <div className="flex justify-between text-emerald-600 font-semibold">
+                  <span>Share Discount (10% PKSHARE10)</span>
+                  <span>-₹{discountAmount}</span>
+                </div>
+              )}
+              <div className="flex justify-between border-t border-blue-200 pt-3 font-bold">
+                <span>Total Price</span>
+                <span className="text-[#1D4ED8]">₹{finalPrice}</span>
+              </div>
+            </div>
+            {!shareDiscountUnlocked && (
+              <button
+                type="button"
+                onClick={() => { unlockShareDiscount(); triggerVibration([80, 40, 80]); }}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-blue-100"
+              >
+                <Share2 size={14} /> Share PK Salon to Get 10% OFF Now
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Step 7: Token Card */}
+        {step === 7 && confirmedBooking && (
+          <div className="py-2 text-center">
+            <div className="mx-auto mb-4 flex max-w-sm items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+              <Bell size={14} className="shrink-0" />
+              <span>SMS Reminder will be sent 10 minutes before your turn.</span>
+            </div>
+
+            <TokenCard booking={confirmedBooking} />
+
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => downloadTokenPng(confirmedBooking, customTokenQr)}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+              >
+                <Download size={15} /> Download Token (PNG)
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="no-print inline-flex items-center gap-2 rounded-xl border border-[#D4AF37] bg-[#050505] px-4 py-2.5 text-xs font-semibold text-[#D4AF37] shadow-md transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+              >
+                <Printer size={15} /> Print Token
+              </button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `PK Salon Booking Token #${confirmedBooking.tokenNumber}\nName: ${confirmedBooking.customerName}\nService: ${confirmedBooking.serviceName}\nBarber: ${confirmedBooking.staffName}\nDate: ${confirmedBooking.date} at ${confirmedBooking.time}\nTotal: ₹${confirmedBooking.price}\nLocation: Turpura, Bastar (Near Ram Mandir)`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1ebe5d] active:scale-95"
+              >
+                <MessageCircle size={15} /> Share on WhatsApp
+              </a>
+              <a
+                href={`tel:${business.phone}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-95"
+              >
+                <Phone size={15} /> Call Salon: {business.phone}
+              </a>
+              <Link to="/home" className="rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-50">
+                Back to Home
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Navigation Buttons */}
+        {step < 7 && (
+          <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
+            <button
+              type="button"
+              disabled={step === 1}
+              onClick={() => setStep((s) => Math.max(1, s - 1))}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
+            >
+              <ArrowLeft size={14} /> Previous
+            </button>
+            {step < 6 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-6 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+              >
+                Continue <ArrowRight size={14} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleConfirm}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+              >
+                <Check size={14} /> Confirm &amp; Generate Token
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

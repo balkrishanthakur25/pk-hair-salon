@@ -1,0 +1,25 @@
+export const INITIAL_STAFF = [
+  {
+    id: 'stf-1',
+    name: 'PRAHLAD SEN',
+    position: 'Senior Hair & Beard Stylist',
+    specialization: 'Hair Cutting, Skin Fades & Beard Sculpting',
+    experience: 'PK Salon Specialist',
+    workingHours: '9:00 AM – 9:00 PM',
+    image: '/images/staff/stylist-1.png',
+    instagram: 'https://www.instagram.com/__.prahlad.__07/',
+    active: true,
+    availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  },
+  {
+    id: 'stf-2',
+    name: 'NIRMAL SEN',
+    position: 'Hair & Grooming Stylist',
+    specialization: 'Hair Cutting, Hair Color, Facial & Head Massage',
+    experience: 'PK Salon Specialist',
+    workingHours: '9:00 AM – 9:00 PM',
+    image: '/images/staff/stylist-2.png',
+    active: true,
+    availableDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  },
+];

@@ -1,0 +1,53 @@
+{
+  "name": "pk-hair-salon-backend",
+  "version": "1.0.0",
+  "description": "Production-ready backend system for PK Hair Salon (Men's Hair Salon & Grooming)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:seed": "node prisma/seed.js",
+    "test": "jest --runInBand",
+    "test:integration": "RUN_INTEGRATION_TESTS=true jest --runInBand tests/integration",
+    "test:coverage": "jest --runInBand --coverage"
+  },
+  "keywords": [
+    "salon",
+    "booking",
+    "express",
+    "prisma",
+    "postgresql",
+    "whatsapp-cloud-api"
+  ],
+  "author": "PK Hair Salon",
+  "license": "PROPRIETARY",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.2.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "winston": "^3.17.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.9",
+    "prisma": "^6.6.0",
+    "supertest": "^7.1.0"
+  }
+}

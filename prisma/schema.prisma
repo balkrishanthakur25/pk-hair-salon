@@ -1,0 +1,573 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum AdminRole {
+  SUPER_ADMIN
+  MANAGER
+  RECEPTIONIST
+}
+
+enum SessionActorType {
+  ADMIN
+  STAFF
+}
+
+enum BookingSourceCode {
+  WEBSITE
+  WHATSAPP
+  WALK_IN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  REJECTED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+  FAILED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  ONLINE_GATEWAY
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum NotificationChannel {
+  WHATSAPP
+  EMAIL
+  IN_APP
+  SMS
+}
+
+enum NotificationEventType {
+  NEW_BOOKING
+  BOOKING_CONFIRMATION
+  BOOKING_CANCELLATION
+  BOOKING_STATUS_UPDATE
+  APPOINTMENT_REMINDER
+  PAYMENT_CONFIRMATION
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
+
+enum ReportPeriodType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum AuditActorType {
+  ADMIN
+  STAFF
+  SYSTEM
+  WEBHOOK
+}
+
+// ==========================================
+// 1. ADMIN USERS, STAFF & SESSIONS
+// ==========================================
+
+model AdminUser {
+  id                String    @id @default(uuid())
+  fullName          String    @map("full_name")
+  email             String    @unique
+  phone             String?   @unique
+  passwordHash      String    @map("password_hash")
+  role              AdminRole @default(MANAGER)
+  isActive          Boolean   @default(true) @map("is_active")
+  lastLoginAt       DateTime? @map("last_login_at")
+  passwordChangedAt DateTime? @map("password_changed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  sessions            UserSession[]
+  passwordResetTokens PasswordResetToken[]
+  createdAppointments Appointment[]        @relation("AdminCreatedAppointments")
+  notifications       Notification[]
+
+  @@map("admin_users")
+}
+
+model StaffMember {
+  id                String    @id @default(uuid())
+  fullName          String    @map("full_name")
+  email             String    @unique
+  phone             String    @unique
+  passwordHash      String    @map("password_hash")
+  specialization    String?
+  bio               String?
+  avatarUrl         String?   @map("avatar_url")
+  commissionRate    Decimal   @default(0.00) @map("commission_rate") @db.Decimal(5, 2)
+  isActive          Boolean   @default(true) @map("is_active")
+  lastLoginAt       DateTime? @map("last_login_at")
+  passwordChangedAt DateTime? @map("password_changed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  services            StaffService[]
+  availabilities      StaffAvailability[]
+  timeOffs            StaffTimeOff[]
+  appointments        Appointment[]
+  reviews             CustomerReview[]
+  sessions            UserSession[]
+  passwordResetTokens PasswordResetToken[]
+  notifications       Notification[]
+
+  @@map("staff_members")
+}
+
+model UserSession {
+  id               String           @id @default(uuid())
+  actorType        SessionActorType @map("actor_type")
+  adminUserId      String?          @map("admin_user_id")
+  staffMemberId    String?          @map("staff_member_id")
+  refreshTokenHash String           @unique @map("refresh_token_hash")
+  userAgent        String?          @map("user_agent")
+  ipAddress        String?          @map("ip_address")
+  isRevoked        Boolean          @default(false) @map("is_revoked")
+  expiresAt        DateTime         @map("expires_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  adminUser   AdminUser?   @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  staffMember StaffMember? @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([staffMemberId])
+  @@map("user_sessions")
+}
+
+model PasswordResetToken {
+  id            String           @id @default(uuid())
+  actorType     SessionActorType @map("actor_type")
+  adminUserId   String?          @map("admin_user_id")
+  staffMemberId String?          @map("staff_member_id")
+  tokenHash     String           @unique @map("token_hash")
+  expiresAt     DateTime         @map("expires_at")
+  usedAt        DateTime?        @map("used_at")
+  createdAt     DateTime         @default(now()) @map("created_at")
+
+  adminUser   AdminUser?   @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  staffMember StaffMember? @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+// ==========================================
+// 2. CUSTOMERS
+// ==========================================
+
+model Customer {
+  id           String    @id @default(uuid())
+  fullName     String    @map("full_name")
+  phone        String    @unique
+  email        String?   @unique
+  dateOfBirth  DateTime? @map("date_of_birth") @db.Date
+  notes        String?
+  loyaltyPoints Int      @default(0) @map("loyalty_points")
+  totalVisits  Int       @default(0) @map("total_visits")
+  lastVisitAt  DateTime? @map("last_visit_at")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  appointments  Appointment[]
+  payments      Payment[]
+  reviews       CustomerReview[]
+  notifications Notification[]
+
+  @@index([fullName])
+  @@index([phone])
+  @@map("customers")
+}
+
+// ==========================================
+// 3. SERVICES & CATEGORIES
+// ==========================================
+
+model ServiceCategory {
+  id           String    @id @default(uuid())
+  name         String    @unique
+  slug         String    @unique
+  description  String?
+  displayOrder Int       @default(0) @map("display_order")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  services Service[]
+
+  @@map("service_categories")
+}
+
+model Service {
+  id              String   @id @default(uuid())
+  categoryId      String   @map("category_id")
+  name            String
+  slug            String   @unique
+  description     String?
+  price           Decimal  @db.Decimal(10, 2)
+  durationMinutes Int      @map("duration_minutes")
+  imageUrl        String?  @map("image_url")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  category     ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  staffLinks   StaffService[]
+  appointments Appointment[]
+
+  @@index([categoryId])
+  @@index([isActive])
+  @@map("services")
+}
+
+model StaffService {
+  staffId    String   @map("staff_id")
+  serviceId  String   @map("service_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  staff   StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  service Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, serviceId])
+  @@map("staff_services")
+}
+
+model StaffAvailability {
+  id          String  @id @default(uuid())
+  staffId     String  @map("staff_id")
+  dayOfWeek   Int     @map("day_of_week") // 0 = Sunday, 6 = Saturday
+  startTime   String  @map("start_time") // "HH:mm"
+  endTime     String  @map("end_time")   // "HH:mm"
+  isAvailable Boolean @default(true) @map("is_available")
+
+  staff StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, dayOfWeek])
+  @@map("staff_availabilities")
+}
+
+model StaffTimeOff {
+  id        String   @id @default(uuid())
+  staffId   String   @map("staff_id")
+  startDate DateTime @map("start_date") @db.Date
+  endDate   DateTime @map("end_date") @db.Date
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  staff StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, startDate, endDate])
+  @@map("staff_time_offs")
+}
+
+// ==========================================
+// 4. BOOKING SOURCES & APPOINTMENTS
+// ==========================================
+
+model BookingSource {
+  id          String            @id @default(uuid())
+  code        BookingSourceCode @unique
+  label       String
+  description String?
+  isActive    Boolean           @default(true) @map("is_active")
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  appointments Appointment[]
+
+  @@map("booking_sources")
+}
+
+model Appointment {
+  id                 String            @id @default(uuid())
+  bookingCode        String            @unique @map("booking_code")
+  customerId         String            @map("customer_id")
+  customerName       String            @map("customer_name")
+  customerPhone      String            @map("customer_phone")
+  serviceId          String            @map("service_id")
+  staffId            String            @map("staff_id")
+  bookingSourceId    String            @map("booking_source_id")
+  appointmentDate    DateTime          @map("appointment_date") @db.Date
+  startTime          String            @map("start_time") // "HH:mm"
+  endTime            String            @map("end_time")   // "HH:mm"
+  startAt            DateTime          @map("start_at")
+  endAt              DateTime          @map("end_at")
+  servicePrice       Decimal           @map("service_price") @db.Decimal(10, 2)
+  discountAmount     Decimal           @default(0.00) @map("discount_amount") @db.Decimal(10, 2)
+  finalAmount        Decimal           @map("final_amount") @db.Decimal(10, 2)
+  couponId           String?           @map("coupon_id")
+  status             AppointmentStatus @default(PENDING)
+  paymentStatus      PaymentStatus     @default(PENDING) @map("payment_status")
+  notes              String?
+  cancellationReason String?           @map("cancellation_reason")
+  reminderSent       Boolean           @default(false) @map("reminder_sent")
+  createdByAdminId   String?           @map("created_by_admin_id")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service        Service         @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  staff          StaffMember     @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  bookingSource  BookingSource   @relation(fields: [bookingSourceId], references: [id], onDelete: Restrict)
+  coupon         OfferCoupon?    @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  createdByAdmin AdminUser?      @relation("AdminCreatedAppointments", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+  payments       Payment[]
+  review         CustomerReview?
+  notifications  Notification[]
+
+  @@index([staffId, appointmentDate, status])
+  @@index([startAt, endAt])
+  @@index([customerId])
+  @@index([appointmentDate])
+  @@map("appointments")
+}
+
+// ==========================================
+// 5. PAYMENTS & REFUNDS
+// ==========================================
+
+model Payment {
+  id                String        @id @default(uuid())
+  appointmentId     String        @map("appointment_id")
+  customerId        String        @map("customer_id")
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("INR")
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  gatewayProvider   String?       @map("gateway_provider")
+  gatewayOrderId    String?       @unique @map("gateway_order_id")
+  gatewayPaymentId  String?       @unique @map("gateway_payment_id")
+  gatewaySignature  String?       @map("gateway_signature")
+  upiTransactionRef String?       @map("upi_transaction_ref")
+  verifiedAt        DateTime?     @map("verified_at")
+  verifiedBy        String?       @map("verified_by")
+  metadata          Json?
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  appointment Appointment    @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  customer    Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  refunds     RefundRecord[]
+
+  @@index([appointmentId])
+  @@index([status])
+  @@map("payments")
+}
+
+model RefundRecord {
+  id              String   @id @default(uuid())
+  paymentId       String   @map("payment_id")
+  amount          Decimal  @db.Decimal(10, 2)
+  reason          String
+  gatewayRefundId String?  @unique @map("gateway_refund_id")
+  status          String   @default("PROCESSED")
+  processedBy     String?  @map("processed_by")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([paymentId])
+  @@map("refund_records")
+}
+
+// ==========================================
+// 6. OFFERS & COUPONS
+// ==========================================
+
+model OfferCoupon {
+  id                String       @id @default(uuid())
+  code              String       @unique
+  title             String
+  description       String?
+  discountType      DiscountType @map("discount_type")
+  discountValue     Decimal      @map("discount_value") @db.Decimal(10, 2)
+  minOrderAmount    Decimal      @default(0.00) @map("min_order_amount") @db.Decimal(10, 2)
+  maxDiscountAmount Decimal?     @map("max_discount_amount") @db.Decimal(10, 2)
+  validFrom         DateTime     @map("valid_from")
+  validUntil        DateTime     @map("valid_until")
+  usageLimit        Int?         @map("usage_limit")
+  usedCount         Int          @default(0) @map("used_count")
+  isActive          Boolean      @default(true) @map("is_active")
+  createdAt         DateTime     @default(now()) @map("created_at")
+  updatedAt         DateTime     @updatedAt @map("updated_at")
+
+  appointments Appointment[]
+
+  @@map("offers_coupons")
+}
+
+// ==========================================
+// 7. NOTIFICATIONS
+// ==========================================
+
+model Notification {
+  id                String                @id @default(uuid())
+  recipientType     String                @map("recipient_type") // CUSTOMER, STAFF, ADMIN
+  customerId        String?               @map("customer_id")
+  staffId           String?               @map("staff_id")
+  adminUserId       String?               @map("admin_user_id")
+  appointmentId     String?               @map("appointment_id")
+  channel           NotificationChannel
+  eventType         NotificationEventType @map("event_type")
+  title             String
+  message           String
+  status            NotificationStatus    @default(PENDING)
+  retryCount        Int                   @default(0) @map("retry_count")
+  externalMessageId String?               @map("external_message_id")
+  errorMessage      String?               @map("error_message")
+  sentAt            DateTime?             @map("sent_at")
+  readAt            DateTime?             @map("read_at")
+  createdAt         DateTime              @default(now()) @map("created_at")
+
+  customer    Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  staff       StaffMember? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  adminUser   AdminUser?   @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@index([status, channel])
+  @@index([appointmentId])
+  @@map("notifications")
+}
+
+// ==========================================
+// 8. BUSINESS SETTINGS & WORKING HOURS
+// ==========================================
+
+model BusinessSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("business_settings")
+}
+
+model SalonWorkingHour {
+  id         String  @id @default(uuid())
+  dayOfWeek  Int     @unique @map("day_of_week") // 0 = Sunday .. 6 = Saturday
+  openTime   String  @map("open_time")  // "09:00"
+  closeTime  String  @map("close_time") // "21:00"
+  breakStart String? @map("break_start")
+  breakEnd   String? @map("break_end")
+  isClosed   Boolean @default(false) @map("is_closed")
+
+  @@map("salon_working_hours")
+}
+
+model SalonHoliday {
+  id          String   @id @default(uuid())
+  date        DateTime @unique @db.Date
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("salon_holidays")
+}
+
+model ProcessedWebhookEvent {
+  id        String   @id @default(uuid())
+  provider  String
+  eventId   String   @unique @map("event_id")
+  eventType String   @map("event_type")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("processed_webhook_events")
+}
+
+// ==========================================
+// 9. CUSTOMER REVIEWS
+// ==========================================
+
+model CustomerReview {
+  id            String   @id @default(uuid())
+  appointmentId String   @unique @map("appointment_id")
+  customerId    String   @map("customer_id")
+  staffId       String   @map("staff_id")
+  rating        Int      // 1 to 5
+  comment       String?
+  isPublished   Boolean  @default(true) @map("is_published")
+  adminReply    String?  @map("admin_reply")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  staff       StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId])
+  @@map("customer_reviews")
+}
+
+// ==========================================
+// 10. REVENUE REPORTS & AUDIT LOGS
+// ==========================================
+
+model RevenueReport {
+  id                String           @id @default(uuid())
+  periodType        ReportPeriodType @map("period_type")
+  periodStart       DateTime         @map("period_start") @db.Date
+  periodEnd         DateTime         @map("period_end") @db.Date
+  totalBookings     Int              @default(0) @map("total_bookings")
+  completedBookings Int              @default(0) @map("completed_bookings")
+  cancelledBookings Int              @default(0) @map("cancelled_bookings")
+  grossRevenue      Decimal          @default(0.00) @map("gross_revenue") @db.Decimal(12, 2)
+  discountTotal     Decimal          @default(0.00) @map("discount_total") @db.Decimal(12, 2)
+  netRevenue        Decimal          @default(0.00) @map("net_revenue") @db.Decimal(12, 2)
+  cashRevenue       Decimal          @default(0.00) @map("cash_revenue") @db.Decimal(12, 2)
+  upiRevenue        Decimal          @default(0.00) @map("upi_revenue") @db.Decimal(12, 2)
+  onlineRevenue     Decimal          @default(0.00) @map("online_revenue") @db.Decimal(12, 2)
+  generatedAt       DateTime         @default(now()) @map("generated_at")
+
+  @@unique([periodType, periodStart, periodEnd])
+  @@map("revenue_reports")
+}
+
+model AuditLog {
+  id           String         @id @default(uuid())
+  actorType    AuditActorType @map("actor_type")
+  actorId      String?        @map("actor_id")
+  action       String
+  entityType   String         @map("entity_type")
+  entityId     String?        @map("entity_id")
+  ipAddress    String?        @map("ip_address")
+  userAgent    String?        @map("user_agent")
+  previousData Json?          @map("previous_data")
+  newData      Json?          @map("new_data")
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([actorType, actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

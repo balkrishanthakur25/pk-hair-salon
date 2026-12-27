@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pk_salon_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pk_salon_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeStrongPass123}
+      POSTGRES_DB: pk_hair_salon
+    ports:
+      - "5432:5432"
+    volumes:
+      - pk_salon_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pk_salon_user -d pk_hair_salon"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: pk_salon_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://pk_salon_user:${POSTGRES_PASSWORD:-ChangeMeStrongPass123}@postgres:5432/pk_hair_salon?schema=public
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+
+volumes:
+  pk_salon_pgdata:
