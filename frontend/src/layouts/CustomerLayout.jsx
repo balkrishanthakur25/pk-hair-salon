@@ -8,6 +8,7 @@ import { useSalon } from '../context/SalonContext';
 import BrandLogo from '../components/common/BrandLogo';
 import PwaInstallAndUpdate from '../components/common/PwaInstallAndUpdate';
 import Modal from '../components/common/Modal';
+import PostLoginOnboardingModal from '../components/customer/PostLoginOnboardingModal';
 import { requestAllAppPermissions } from '../utils/appPermissions';
 
 const CUSTOMER_SECTIONS = [
@@ -42,6 +43,13 @@ const CUSTOMER_SECTIONS = [
 export default function CustomerLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return localStorage.getItem('pk_onboarding_done') !== 'true';
+    } catch {
+      return false;
+    }
+  });
   const [showPermBanner, setShowPermBanner] = useState(() => {
     try {
       return localStorage.getItem('pk_permissions_prompted') !== 'true';
@@ -263,7 +271,7 @@ export default function CustomerLayout() {
           </div>
         </header>
 
-        {showPermBanner && (
+        {showPermBanner && !(customerUser.isLoggedIn && showOnboarding) && (
           <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#0F2859] via-[#13357B] to-[#1D4ED8] px-4 py-3 text-white shadow-sm">
             <div className="flex items-center gap-2.5">
               <ShieldCheck size={18} className="shrink-0 text-[#F7E29C]" />
@@ -409,6 +417,15 @@ export default function CustomerLayout() {
           );
         })}
       </nav>
+
+      {customerUser.isLoggedIn && showOnboarding && (
+        <PostLoginOnboardingModal
+          onComplete={() => {
+            setShowOnboarding(false);
+            setShowPermBanner(false);
+          }}
+        />
+      )}
     </div>
   );
 }

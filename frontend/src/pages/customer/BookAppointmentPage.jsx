@@ -3,14 +3,17 @@ import { useSearchParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import {
   Check, Calendar, ArrowRight, ArrowLeft,
-  Download, Phone, AlertCircle, Bell, Sun, Sunset, Moon, Share2, MessageCircle, Printer, ImageDown
+  Download, Phone, AlertCircle, Bell, Sun, Sunset, Moon, Share2, MessageCircle, Printer, ImageDown, Copy, Upload, Smartphone, Send
 } from 'lucide-react';
 import { useSalon, isValidIndianPhone, normalizeIndianPhone } from '../../context/SalonContext';
 import { TIME_SLOTS_45_MIN } from '../../data/bookings';
 import { downloadTokenPng, saveTokenToGallery } from '../../utils/tokenDownload';
 import TokenCard from '../../components/customer/TokenCard';
+import defaultPaymentQr from '../../assets/pk-payment-qr.jpg';
 
-const STEPS = ['Service', 'Staff', 'Date', 'Time', 'Details', 'Summary', 'Token'];
+const STEPS = ['Service', 'Staff', 'Date', 'Time', 'Details', 'Summary', 'Payment', 'Token'];
+const ADMIN_WHATSAPP_NUMBER = '916268485404';
+const DEFAULT_UPI_ID = '7974575860@ybl';
 
 const parseTimeToMinutes = (slot) => {
   const [time, period] = slot.split(' ');
@@ -62,6 +65,8 @@ export default function BookAppointmentPage() {
   });
   const [error, setError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const [paymentScreenshot, setPaymentScreenshot] = useState('');
+  const [upiCopied, setUpiCopied] = useState(false);
 
   const selectedService = services.find((s) => s.id === serviceId) || services[0];
   const selectedStaff = staff.find((m) => m.id === staffId) || staff[0];
@@ -117,10 +122,50 @@ export default function BookAppointmentPage() {
         return setError('Please enter a valid 10-digit Indian mobile number (starting with 6-9).');
       }
     }
-    setStep((s) => Math.min(7, s + 1));
+    setStep((s) => Math.min(8, s + 1));
   };
 
-  const handleConfirm = () => {
+  const activePaymentQr =
+    customTokenQr?.mode === 'image' && customTokenQr.imageUrl
+      ? customTokenQr.imageUrl
+      : defaultPaymentQr;
+  const activeUpiId =
+    customTokenQr?.mode === 'upi' && customTokenQr.upiId
+      ? customTokenQr.upiId.trim()
+      : DEFAULT_UPI_ID;
+  const upiPayHref = `upi://pay?pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent('PK HAIR SALON')}&am=${finalPrice}&cu=INR&tn=${encodeURIComponent(`Advance Token - ${customer.fullName || 'Client'}`)}`;
+
+  const handleScreenshotUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setPaymentScreenshot(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleProceedToPayment = () => {
+    setError('');
+    const conflict = bookings.find(
+      (b) => b.staffId === staffId && b.date === date && b.time === time && b.status !== 'Cancelled'
+    );
+    if (conflict) {
+      setError(`This slot was just booked by ${conflict.customerName.split(' ')[0]}. Please pick another time.`);
+      setStep(4);
+      return;
+    }
+    setStep(7);
+  };
+
+  const handleCompleteAdvanceBooking = (channel) => {
+    if (!paymentScreenshot) {
+      setError('Please upload your Advance Payment screenshot first to generate your Token.');
+      return;
+    }
     const conflict = bookings.find(
       (b) => b.staffId === staffId && b.date === date && b.time === time && b.status !== 'Cancelled'
     );
@@ -142,10 +187,31 @@ export default function BookAppointmentPage() {
       duration: 30,
       price: finalPrice,
       notes: customer.notes.trim(),
+      paymentMethod: 'UPI Advance',
+      paymentStatus: channel === 'whatsapp' ? 'Paid (WhatsApp Proof)' : 'Paid (Web Screenshot)',
+      paymentScreenshot,
+      paymentChannel: channel === 'whatsapp' ? 'WhatsApp (6268485404)' : 'Web Dashboard',
     });
+
+    if (channel === 'whatsapp') {
+      const msg =
+        `*PK HAIR SALON — ADVANCE PAYMENT*%0A` +
+        `Booking ID: ${created.id}%0A` +
+        `Token: #${created.tokenNumber}%0A` +
+        `Name: ${created.customerName}%0A` +
+        `Phone: ${created.customerPhone}%0A` +
+        `Service: ${created.serviceName} (30 min)%0A` +
+        `Barber: ${created.staffName}%0A` +
+        `Date & Time: ${created.date} at ${created.time}%0A` +
+        `Advance Paid: ₹${created.price}%0A` +
+        `UPI ID: ${activeUpiId}%0A` +
+        `(Payment screenshot attached & also sent to Admin Dashboard)`;
+      window.open(`https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+    }
+
     setConfirmedBooking(created);
     triggerLoading('GENERATING ROYAL TOKEN', 1550);
-    setStep(7);
+    setStep(8);
 
     // Celebration Launcher + Phone Vibration
     triggerVibration([150, 80, 180]);
@@ -478,8 +544,114 @@ export default function BookAppointmentPage() {
           </div>
         )}
 
-        {/* Step 7: Token Card */}
-        {step === 7 && confirmedBooking && (
+        {/* Step 7: Advance Payment QR & Screenshot */}
+        {step === 7 && (
+          <div className="space-y-4">
+            <div className="text-center">
+              <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">
+                Step 7: Advance Payment (₹{finalPrice})
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Scan QR or open PhonePe/UPI to pay <strong>₹{finalPrice}</strong>, then upload your payment screenshot to generate your VIP Token.
+              </p>
+            </div>
+
+            {/* Full Uncropped QR Code Card */}
+            <div className="mx-auto max-w-sm overflow-hidden rounded-3xl border-2 border-[#D4AF37]/80 bg-[#0B0F17] p-4 text-center text-white shadow-xl">
+              <img
+                src={activePaymentQr}
+                alt="PK Hair Salon Advance Payment QR"
+                className="mx-auto max-h-[360px] w-full rounded-2xl object-contain bg-[#11151E]"
+              />
+
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <a
+                  href={upiPayHref}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5F259F] to-[#7C3AED] px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                >
+                  <Smartphone size={15} /> Open PhonePe / Pay ₹{finalPrice}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(activeUpiId);
+                    setUpiCopied(true);
+                    setTimeout(() => setUpiCopied(false), 2000);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/60 bg-white/10 px-3 py-2.5 text-xs font-bold text-[#F7E29C] hover:bg-white/15"
+                >
+                  <Copy size={13} /> {upiCopied ? 'Copied!' : activeUpiId}
+                </button>
+              </div>
+
+              <a
+                href={activePaymentQr}
+                download="PK-Hair-Salon-Payment-QR.jpg"
+                className="mt-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold text-blue-300 hover:underline"
+              >
+                <Download size={12} /> Download QR Image
+              </a>
+            </div>
+
+            {/* Payment Screenshot Upload Box */}
+            <div className="mx-auto max-w-md rounded-2xl border border-blue-200 bg-[#F8FAFF] p-4">
+              <label className="block text-xs font-bold text-[#0f2d6b]">
+                Upload Payment Screenshot *
+              </label>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Screenshot bhejne ke baad hi aapka VIP Token generate hoga.
+              </p>
+
+              <label className="mt-3 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blue-300 bg-white p-4 text-center transition hover:border-[#2563EB]">
+                {paymentScreenshot ? (
+                  <>
+                    <img
+                      src={paymentScreenshot}
+                      alt="Uploaded payment screenshot"
+                      className="max-h-40 rounded-xl border border-slate-200 object-contain"
+                    />
+                    <span className="text-[11px] font-bold text-emerald-600">
+                      Screenshot attached! Tap to change
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Upload size={22} className="text-[#2563EB]" />
+                    <span className="text-xs font-bold text-slate-700">
+                      Tap to Select Payment Screenshot
+                    </span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleScreenshotUpload}
+                  className="hidden"
+                />
+              </label>
+
+              <div className="mt-4 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleCompleteAdvanceBooking('whatsapp')}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-xs font-extrabold text-white shadow-md transition hover:bg-[#1ebe5d] active:scale-95"
+                >
+                  <MessageCircle size={16} /> Send Screenshot on WhatsApp (6268485404) &amp; Get Token
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleCompleteAdvanceBooking('web')}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] py-3 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                >
+                  <Send size={15} /> Send Screenshot via Web to Admin &amp; Get Token
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Step 8: Token Card */}
+        {step === 8 && confirmedBooking && (
           <div className="py-2 text-center">
             <div className="mx-auto mb-4 flex max-w-sm items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
               <Bell size={14} className="shrink-0" />
@@ -534,7 +706,7 @@ export default function BookAppointmentPage() {
         )}
 
         {/* Navigation Buttons */}
-        {step < 7 && (
+        {step < 8 && (
           <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
             <button
               type="button"
@@ -552,15 +724,15 @@ export default function BookAppointmentPage() {
               >
                 Continue <ArrowRight size={14} />
               </button>
-            ) : (
+            ) : step === 6 ? (
               <button
                 type="button"
-                onClick={handleConfirm}
+                onClick={handleProceedToPayment}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
               >
-                <Check size={14} /> Confirm &amp; Generate Token
+                <Check size={14} /> Confirm &amp; Pay Advance
               </button>
-            )}
+            ) : null}
           </div>
         )}
       </div>

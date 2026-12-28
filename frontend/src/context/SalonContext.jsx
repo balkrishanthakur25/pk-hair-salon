@@ -388,9 +388,20 @@ export function SalonProvider({ children }) {
     setNotifications((prev) => [
       {
         id: `not-${Date.now()}`,
-        type: 'New Booking',
-        title: `Token #${nextToken} Booked (${bookingId})`,
-        message: `${record.customerName} booked ${record.serviceName} with ${record.staffName} on ${record.date} at ${record.time}. (10-min reminder scheduled)`,
+        type: record.paymentScreenshot ? 'Advance Payment' : 'New Booking',
+        title: record.paymentScreenshot
+          ? `Advance Payment ₹${record.price} — ${record.customerName} (Token #${nextToken})`
+          : `Token #${nextToken} Booked (${bookingId})`,
+        message: `${record.customerName} (${cleanPhone}) booked ${record.serviceName} with ${record.staffName} on ${record.date} at ${record.time}${
+          record.paymentScreenshot
+            ? ` • Screenshot sent via ${record.paymentChannel || 'Web'}.`
+            : '. (10-min reminder scheduled)'
+        }`,
+        screenshot: record.paymentScreenshot || null,
+        customerName: record.customerName,
+        customerPhone: cleanPhone,
+        amount: record.price,
+        bookingId,
         time: 'Just now',
         read: false,
       },

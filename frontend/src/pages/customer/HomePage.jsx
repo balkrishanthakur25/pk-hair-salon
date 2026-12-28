@@ -52,7 +52,10 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
-      if (!sessionStorage.getItem('pk_insta_popup_seen')) {
+      if (
+        localStorage.getItem('pk_onboarding_done') === 'true' &&
+        !sessionStorage.getItem('pk_insta_popup_seen')
+      ) {
         setShowInstaPopup(true);
       }
     } catch {
