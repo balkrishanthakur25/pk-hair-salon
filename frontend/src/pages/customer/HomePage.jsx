@@ -124,6 +124,16 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Clean Minimal Welcome Greeting (No heavy background box) */}
+      <div className="px-1 pt-1">
+        <p className="text-xl font-extrabold tracking-tight text-[#0f2d6b] sm:text-2xl">
+          Hi, <span className="text-[#2563EB]">{customerUser.isLoggedIn ? customerUser.name : 'PK GUEST'}!</span>
+        </p>
+        <p className="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">
+          Welcome back to PK Hair Salon.
+        </p>
+      </div>
+
       {/* Hero Card with Vivid Auto-Sliding Salon Background */}
       <section className="relative overflow-hidden rounded-3xl bg-[#050505] text-white shadow-lg">
         <div className="absolute inset-0 overflow-hidden">
@@ -137,30 +147,32 @@ export default function HomePage() {
               }`}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#050505]/75 via-[#07152E]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#050505]/80 via-[#07152E]/45 to-transparent" />
         </div>
 
-        <div className="relative flex min-h-[220px] flex-col justify-center px-5 py-7 sm:min-h-[270px] sm:px-10 sm:py-10">
+        <div className="relative flex min-h-[210px] flex-col justify-center px-5 py-7 sm:min-h-[260px] sm:px-10 sm:py-10">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/90 px-4 py-1.5 text-base font-extrabold tracking-wide shadow-sm sm:text-xl">
-              <Sparkles size={17} className="shrink-0 text-[#D4AF37]" />
-              <span className="pk-name-glow">Hi, {customerUser.isLoggedIn ? customerUser.name : 'PK GUEST'}!</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-5xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-5xl">
               Look Good. <span className="text-[#F7E29C]">Feel Great.</span>
             </h1>
             <p className="mt-2 text-xs font-medium text-white/90 drop-shadow-xs sm:text-sm">
               {t(
-                "Royal Men's Grooming • Dedicated 30-min slots with instant QR digital token.",
-                'Royal Men Grooming • Har person ke liye 30-min slot aur instant QR digital token.'
+                "Royal Men's Grooming • Dedicated 30-min slots with instant VIP digital token.",
+                'Royal Men Grooming • Har person ke liye 30-min slot aur instant VIP digital token.'
               )}
             </p>
-            <div className="mt-4 flex flex-wrap gap-3 sm:mt-5">
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                to="/book"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] via-[#1D4ED8] to-[#2563EB] px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+              >
+                {t('Book Appointment', 'Appointment Book Karein')} <ArrowRight size={15} />
+              </Link>
               <Link
                 to="/services"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/15 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/25 active:scale-95"
               >
-                {t('All Services', 'Sabhi Services')} <ArrowRight size={15} />
+                {t('Explore Services', 'Sabhi Services')}
               </Link>
             </div>
           </div>
@@ -352,7 +364,7 @@ export default function HomePage() {
           </a>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#07152E] via-[#0F2859] to-[#1D4ED8] p-4 text-white shadow-md sm:p-5">
+        <div className="pk-card-hover flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#07152E] via-[#0F2859] to-[#1D4ED8] p-4 text-white shadow-md sm:p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/20 text-[#F7E29C] shadow-sm">
               <Gift size={18} />

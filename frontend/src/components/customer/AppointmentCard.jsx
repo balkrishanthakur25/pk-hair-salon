@@ -15,10 +15,10 @@ export default function AppointmentCard({ booking, onView, onCancel, onRebook })
 
   return (
     <div
-      className={`rounded-2xl border-2 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
+      className={`pk-card-hover rounded-2xl border-2 p-4 shadow-sm sm:p-5 ${
         isAdvance
           ? 'border-red-300 bg-gradient-to-br from-red-50/80 via-white to-red-50/30'
-          : 'border-blue-100 bg-white hover:border-blue-300'
+          : 'border-blue-100 bg-white'
       }`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2.5">

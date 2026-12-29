@@ -44,7 +44,7 @@ export default function ServicesPage() {
       </div>
 
       {filtered.length ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filtered.map((svc) => (
             <ServiceCard key={svc.id} service={svc} />
           ))}

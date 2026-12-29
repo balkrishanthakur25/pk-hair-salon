@@ -7,7 +7,7 @@ export default function StaffCard({ member }) {
   const { setPreviewImage } = useSalon();
 
   return (
-    <div className="group overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-b from-white to-[#F8FAFF] shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-xl">
+    <div className="pk-card-hover group overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-b from-white to-[#F8FAFF] shadow-sm">
       <div
         onClick={() =>
           setPreviewImage({
