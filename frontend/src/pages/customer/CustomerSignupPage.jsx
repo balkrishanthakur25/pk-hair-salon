@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSalon, generateAvatarFromName, normalizeIndianPhone, isValidIndianPhone } from '../../context/SalonContext';
 import BrandLogo from '../../components/common/BrandLogo';
+import AuthCircularBackground from '../../components/common/AuthCircularBackground';
 
 export default function CustomerSignupPage() {
   const { setCustomerUser, registerCustomerLogin, setAccounts } = useSalon();
@@ -44,20 +45,28 @@ export default function CustomerSignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0A193A] via-[#1D4ED8] to-[#EFF6FF] p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-8 shadow-2xl backdrop-blur-md">
-        <div className="flex flex-col items-center">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+      <AuthCircularBackground />
+
+      <form
+        onSubmit={handleSubmit}
+        className="pk-img-pop relative z-10 w-full max-w-md rounded-3xl border border-white/70 bg-gradient-to-br from-white via-[#F0F7FF] to-[#DBEAFE] p-6 shadow-2xl backdrop-blur-md sm:p-8"
+      >
+        <div className="flex flex-col items-center text-center">
           <BrandLogo size="lg" showText={false} />
           <h1 className="mt-3 text-2xl font-bold text-[#0f2d6b]">Create Account</h1>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">
+            PK Hair Salon • Turpura, Bastar
+          </p>
         </div>
         {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">{error}</p>}
 
         <div className="mt-5 space-y-3.5">
-          <input type="text" required placeholder="FULL NAME *" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value.toUpperCase() })} className="w-full rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm uppercase text-slate-900 focus:border-[#2563EB] focus:outline-none" />
-          <input type="tel" required placeholder="Phone Number *" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none" />
-          <input type="email" placeholder="Email Address (Optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none" />
-          <input type="password" required placeholder="Password *" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none" />
-          <input type="password" required placeholder="Confirm Password *" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} className="w-full rounded-xl border border-blue-100 bg-[#F8FAFC] px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:outline-none" />
+          <input type="text" required placeholder="FULL NAME *" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value.toUpperCase() })} className="w-full rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm uppercase text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none" />
+          <input type="tel" required placeholder="Phone Number *" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none" />
+          <input type="email" placeholder="Email Address (Optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none" />
+          <input type="password" required placeholder="Password *" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none" />
+          <input type="password" required placeholder="Confirm Password *" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} className="w-full rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none" />
           <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-[#0F2859] via-[#1D4ED8] to-[#2563EB] py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]">
             Create Account
           </button>

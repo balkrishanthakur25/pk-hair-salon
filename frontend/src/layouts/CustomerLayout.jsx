@@ -202,13 +202,13 @@ export default function CustomerLayout() {
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col p-3 pb-20 sm:p-5 md:pb-5">
-        <header className="pk-glow-border sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-white/95 via-[#F8FAFF]/95 to-[#EFF6FF]/95 px-3 shadow-sm backdrop-blur-md sm:h-16 sm:px-5">
+        <header className="pk-navbar-glow sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-[#050814] via-[#07152E] to-[#0B1D3F] px-3 text-white sm:h-16 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="rounded-xl border border-blue-200 bg-white p-2 text-[#1D4ED8] transition active:scale-95 lg:hidden"
+              className="rounded-xl border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 active:scale-95 lg:hidden"
             >
               <Menu size={19} />
             </button>
@@ -217,12 +217,12 @@ export default function CustomerLayout() {
                 type="button"
                 onClick={handleBack}
                 aria-label="Go Back"
-                className="no-print inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F2859] shadow-xs transition hover:border-[#2563EB] hover:text-[#1D4ED8] active:scale-95"
+                className="no-print inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:border-blue-400 hover:bg-white/20 active:scale-95"
               >
                 <ArrowLeft size={14} /> <span className="hidden xs:inline sm:inline">Back</span>
               </button>
             )}
-            <span className="hidden text-xs font-bold tracking-wider text-[#0F2859]/70 uppercase lg:inline">
+            <span className="hidden text-xs font-extrabold tracking-widest text-blue-100 uppercase lg:inline">
               PK HAIR SALON
             </span>
           </div>
@@ -232,8 +232,8 @@ export default function CustomerLayout() {
             <span
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold sm:px-3 sm:text-xs ${
                 salonOpen
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-red-200 bg-red-50 text-red-600'
+                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                  : 'border-red-400/50 bg-red-500/20 text-red-200'
               }`}
             >
               <Clock size={12} />
@@ -251,7 +251,7 @@ export default function CustomerLayout() {
               className={`relative rounded-full p-2 transition ${
                 unreadCustCount > 0
                   ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.75)]'
-                  : 'bg-white border border-blue-200 text-slate-600 hover:bg-blue-50'
+                  : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
               }`}
             >
               {unreadCustCount > 0 && (
@@ -271,14 +271,14 @@ export default function CustomerLayout() {
             {/* User Avatar + Name in Navbar */}
             <Link
               to="/profile"
-              className="flex shrink-0 items-center gap-2 rounded-full border border-blue-200 bg-white py-1 pr-2.5 pl-1 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-400 sm:pr-3"
+              className="flex shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pr-2.5 pl-1 text-white transition hover:-translate-y-0.5 hover:border-blue-400 hover:bg-white/20 sm:pr-3"
             >
               <img
                 src={customerUser.avatar}
                 alt={customerUser.name}
                 className="h-7 w-7 shrink-0 rounded-full object-cover"
               />
-              <span className="hidden max-w-[90px] truncate whitespace-nowrap text-xs font-semibold text-slate-800 sm:inline sm:max-w-none">
+              <span className="hidden max-w-[90px] truncate whitespace-nowrap text-xs font-semibold text-white sm:inline sm:max-w-none">
                 {customerUser.isLoggedIn ? customerUser.name : 'Guest'}
               </span>
             </Link>

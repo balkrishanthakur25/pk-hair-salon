@@ -198,6 +198,48 @@
   animation: pk-orb-float 9s ease-in-out infinite;
 }
 
+@keyframes pk-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pk-bg-circle-spin {
+  animation: pk-slow-spin 26s linear infinite;
+}
+
+.pk-bg-circle-spin-reverse {
+  animation: pk-slow-spin 34s linear infinite reverse;
+}
+
+/* Navbar animated White + Electric Blue + Red glowing border */
+.pk-navbar-glow {
+  position: relative;
+  border: 2px solid transparent !important;
+  background-clip: padding-box;
+  box-shadow: 0 0 22px rgba(37, 99, 235, 0.35), 0 0 12px rgba(239, 68, 68, 0.2);
+}
+
+.pk-navbar-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--pk-angle),
+    #ffffff,
+    #2563eb,
+    #38bdf8,
+    #ef4444,
+    #ffffff
+  );
+  animation: pk-rotate-border 3.6s linear infinite;
+}
+
 @keyframes pk-bell-ring {
   0%, 100% { transform: rotate(0deg); }
   15% { transform: rotate(16deg); }

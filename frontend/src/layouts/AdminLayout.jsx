@@ -170,14 +170,14 @@ export default function AdminLayout() {
 
       {/* Right Main Area */}
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5">
-        {/* Top White Bar (Fixed/Sticky at top) */}
-        <header className="sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200/70 bg-white/95 px-3 shadow-sm backdrop-blur-md sm:h-16 sm:px-5">
+        {/* Top Dark Navy Bar with Animated White-Blue-Red Border */}
+        <header className="pk-navbar-glow sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-[#050814] via-[#07152E] to-[#0B1D3F] px-3 text-white sm:h-16 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar"
-              className="rounded-xl border border-slate-200 p-2 text-slate-700 lg:hidden"
+              className="rounded-xl border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 lg:hidden"
             >
               <Menu size={19} />
             </button>
@@ -185,12 +185,12 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={handleBack}
-                className="no-print inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-[#F8FAFF] px-2.5 py-1.5 text-xs font-bold text-[#0F2859] shadow-xs transition hover:border-[#2563EB] hover:text-[#1D4ED8] active:scale-95"
+                className="no-print inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:border-blue-400 hover:bg-white/20 active:scale-95"
               >
                 <ArrowLeft size={14} /> <span className="hidden sm:inline">Back</span>
               </button>
             )}
-            <span className="hidden text-xs font-bold tracking-wider text-[#0F2859]/70 uppercase lg:inline">
+            <span className="hidden text-xs font-extrabold tracking-widest text-blue-100 uppercase lg:inline">
               PK HAIR SALON • ADMIN
             </span>
           </div>
@@ -202,8 +202,8 @@ export default function AdminLayout() {
               onClick={() => setShopMode(isSalonOpen ? 'closed' : 'open')}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all duration-200 active:scale-95 ${
                 isSalonOpen
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  : 'border-red-200 bg-red-50 text-red-600 hover:bg-red-100'
+                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
+                  : 'border-red-400/50 bg-red-500/20 text-red-200 hover:bg-red-500/30'
               }`}
               title="Click to turn Shop Open or Closed"
             >
@@ -216,7 +216,7 @@ export default function AdminLayout() {
               className={`relative rounded-full p-2 transition ${
                 unreadCount > 0
                   ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.75)]'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
               }`}
               title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
             >
@@ -235,10 +235,10 @@ export default function AdminLayout() {
             </Link>
             <Link to="/admin/profile" className="flex items-center gap-2.5 text-right">
               <div className="hidden sm:block">
-                <p className="text-xs font-bold text-slate-900">{adminUser.name}</p>
-                <p className="text-[11px] text-slate-500">{adminUser.role}</p>
+                <p className="text-xs font-bold text-white">{adminUser.name}</p>
+                <p className="text-[11px] text-blue-200">{adminUser.role}</p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#6366F1] text-xs font-bold text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-gradient-to-br from-[#D4AF37] to-[#F2C76B] text-xs font-extrabold text-[#050505]">
                 PK
               </div>
             </Link>
