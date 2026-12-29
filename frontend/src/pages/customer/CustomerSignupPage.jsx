@@ -4,7 +4,7 @@ import { useSalon, generateAvatarFromName, normalizeIndianPhone, isValidIndianPh
 import BrandLogo from '../../components/common/BrandLogo';
 
 export default function CustomerSignupPage() {
-  const { setCustomerUser, registerCustomerLogin } = useSalon();
+  const { setCustomerUser, registerCustomerLogin, setAccounts } = useSalon();
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: '', phone: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
@@ -17,6 +17,16 @@ export default function CustomerSignupPage() {
     }
     if (form.password !== form.confirm) return setError('Passwords do not match.');
     const generatedAvatar = generateAvatarFromName(form.fullName);
+    setAccounts((prev) => ({
+      ...prev,
+      [cleanPhone]: {
+        name: form.fullName.toUpperCase(),
+        phone: cleanPhone,
+        email: form.email,
+        password: form.password,
+        avatar: generatedAvatar,
+      },
+    }));
     setCustomerUser({
       isLoggedIn: true,
       name: form.fullName,

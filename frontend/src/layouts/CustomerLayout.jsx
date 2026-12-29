@@ -9,6 +9,7 @@ import BrandLogo from '../components/common/BrandLogo';
 import PwaInstallAndUpdate from '../components/common/PwaInstallAndUpdate';
 import Modal from '../components/common/Modal';
 import PostLoginOnboardingModal from '../components/customer/PostLoginOnboardingModal';
+import PkAiAssistant from '../components/customer/PkAiAssistant';
 import { requestAllAppPermissions } from '../utils/appPermissions';
 
 const CUSTOMER_SECTIONS = [
@@ -201,7 +202,7 @@ export default function CustomerLayout() {
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col p-3 pb-20 sm:p-5 md:pb-5">
-        <header className="sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-white/95 via-[#F8FAFF]/95 to-[#EFF6FF]/95 px-3 shadow-sm backdrop-blur-md sm:h-16 sm:px-5">
+        <header className="pk-glow-border sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-white/95 via-[#F8FAFF]/95 to-[#EFF6FF]/95 px-3 shadow-sm backdrop-blur-md sm:h-16 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -455,6 +456,8 @@ export default function CustomerLayout() {
           }}
         />
       )}
+
+      {customerUser.isLoggedIn && !showOnboarding && <PkAiAssistant />}
     </div>
   );
 }

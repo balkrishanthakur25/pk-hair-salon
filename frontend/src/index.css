@@ -101,11 +101,11 @@
 @keyframes pk-page-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px) scale(0.975);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -121,11 +121,81 @@
 }
 
 .pk-page-enter {
-  animation: pk-page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pk-page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center top;
 }
 
 .pk-img-pop {
-  animation: pk-img-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pk-img-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@property --pk-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes pk-rotate-border {
+  to {
+    --pk-angle: 360deg;
+  }
+}
+
+.pk-glow-border {
+  position: relative;
+  border: 2px solid transparent !important;
+  background-clip: padding-box;
+}
+
+.pk-glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--pk-angle),
+    #2563eb,
+    #38bdf8,
+    #d4af37,
+    #f2c76b,
+    #2563eb
+  );
+  animation: pk-rotate-border 4s linear infinite;
+}
+
+@keyframes pk-color-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.pk-name-glow {
+  background: linear-gradient(90deg, #07152e, #2563eb, #d4af37, #1d4ed8);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pk-color-shift 5s ease infinite;
+}
+
+@keyframes pk-orb-float {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(18px, -22px) scale(1.08);
+  }
+}
+
+.pk-orb-float {
+  animation: pk-orb-float 9s ease-in-out infinite;
 }
 
 @keyframes pk-bell-ring {

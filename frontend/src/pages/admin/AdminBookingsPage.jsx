@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, X, Eye, Plus, Download, Printer, Scissors, CheckCheck, Trash2, ImageDown } from 'lucide-react';
+import { Check, X, Eye, Plus, Download, Printer, Scissors, CheckCheck, Trash2, ImageDown, Calendar } from 'lucide-react';
 import { useSalon, isValidIndianPhone, normalizeIndianPhone } from '../../context/SalonContext';
 import { TIME_SLOTS_45_MIN } from '../../data/bookings';
 import SearchFilterBar from '../../components/common/SearchFilterBar';
@@ -17,8 +17,11 @@ const STATUS_PILL = {
 };
 
 export default function AdminBookingsPage() {
-  const { bookings, setBookings, services, staff, addBooking, updateBookingStatus, customTokenQr, setPreviewImage } = useSalon();
+  const { bookings, setBookings, services, staff, addBooking, updateBookingStatus, rescheduleBooking, customTokenQr, setPreviewImage } = useSalon();
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
+  const [resDate, setResDate] = useState('');
+  const [resTime, setResTime] = useState(TIME_SLOTS_45_MIN[0]);
   const deleteBooking = (id) => setBookings((prev) => prev.filter((b) => b.id !== id));
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -270,9 +273,23 @@ export default function AdminBookingsPage() {
                   </button>
                 )}
                 {(r.status === 'Pending' || r.status === 'Confirmed') && (
-                  <button type="button" onClick={() => updateBookingStatus(r.id, 'Cancelled')} className="rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-100" title="Cancel">
-                    <X size={15} />
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRescheduleTarget(r);
+                        setResDate(r.date);
+                        setResTime(r.time);
+                      }}
+                      className="rounded-lg bg-blue-50 p-1.5 text-blue-600 hover:bg-blue-100"
+                      title="Reschedule Date/Time"
+                    >
+                      <Calendar size={15} />
+                    </button>
+                    <button type="button" onClick={() => updateBookingStatus(r.id, 'Cancelled')} className="rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-100" title="Cancel">
+                      <X size={15} />
+                    </button>
+                  </>
                 )}
                 <button type="button" onClick={() => setDeleteTarget(r)} className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-red-50 hover:text-red-600" title="Delete">
                   <Trash2 size={15} />
@@ -409,6 +426,67 @@ export default function AdminBookingsPage() {
         doubleConfirm
         danger
       />
+
+      <Modal
+        isOpen={Boolean(rescheduleTarget)}
+        onClose={() => setRescheduleTarget(null)}
+        title={`Reschedule Token #${rescheduleTarget?.tokenNumber || ''}`}
+      >
+        {rescheduleTarget && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!resDate || !resTime) return;
+              rescheduleBooking(rescheduleTarget.id, resDate, resTime);
+              setRescheduleTarget(null);
+            }}
+            className="space-y-4 text-sm"
+          >
+            <p className="text-xs text-slate-600">
+              Move <strong>{rescheduleTarget.customerName}</strong> ({rescheduleTarget.serviceName}) to another date or time slot:
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600">New Date</label>
+                <input
+                  type="date"
+                  required
+                  value={resDate}
+                  onChange={(e) => setResDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8F9FB] px-3 py-2 text-xs font-semibold text-slate-900"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600">New Time Slot</label>
+                <select
+                  value={resTime}
+                  onChange={(e) => setResTime(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8F9FB] px-3 py-2 text-xs font-semibold text-slate-900"
+                >
+                  {TIME_SLOTS_45_MIN.map((slot) => (
+                    <option key={slot} value={slot}>{slot}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setRescheduleTarget(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-[#0F2859] px-5 py-2 text-xs font-bold text-white"
+              >
+                Save New Date &amp; Time
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

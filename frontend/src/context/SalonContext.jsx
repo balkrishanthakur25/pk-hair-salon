@@ -158,6 +158,7 @@ export function SalonProvider({ children }) {
   const [offers, setOffers] = usePersistedState('pk_salon_offers_v2', INITIAL_OFFERS);
   const [bookings, setBookings] = usePersistedState('pk_salon_bookings_v2', INITIAL_BOOKINGS);
   const [dailyPayments, setDailyPayments] = usePersistedState('pk_salon_daily_payments_v1', {});
+  const [accounts, setAccounts] = usePersistedState('pk_salon_accounts_v1', {});
   const [customers, setCustomers] = usePersistedState('pk_salon_customers_v2', INITIAL_CUSTOMERS);
   const [reviews, setReviews] = usePersistedState('pk_salon_reviews_v2', INITIAL_REVIEWS);
   const [notifications, setNotifications] = usePersistedState('pk_salon_notifications_v2', INITIAL_NOTIFICATIONS);
@@ -202,21 +203,63 @@ export function SalonProvider({ children }) {
     role: 'Owner / Manager',
   });
 
-  const [shareDiscountUnlocked, setShareDiscountUnlocked] = useState(() => {
+  // Capture ?ref=<phone> once when a new user opens a shared referral link
+  useEffect(() => {
     try {
-      return localStorage.getItem('pk_salon_share_discount') === 'true';
+      const params = new URLSearchParams(window.location.search);
+      const ref = normalizeIndianPhone(params.get('ref') || '');
+      if (isValidIndianPhone(ref) && !localStorage.getItem('pk_referred_by')) {
+        localStorage.setItem('pk_referred_by', ref);
+      }
+    } catch {
+      // ignore URL/storage errors
+    }
+  }, []);
+
+  const canUseReferralDiscount = (phoneInput) => {
+    const clean = normalizeIndianPhone(phoneInput || customerUser.phone || '');
+    if (!clean) return false;
+    try {
+      const ref = normalizeIndianPhone(localStorage.getItem('pk_referred_by') || '');
+      if (!ref || ref === clean) return false;
+      if (localStorage.getItem(`pk_referral_used_${clean}`) === 'true') return false;
+      const priorBookings = bookings.filter(
+        (b) => normalizeIndianPhone(b.customerPhone) === clean && b.status !== 'Cancelled'
+      ).length;
+      return priorBookings === 0;
     } catch {
       return false;
     }
-  });
+  };
 
-  const unlockShareDiscount = () => {
-    setShareDiscountUnlocked(true);
+  const consumeReferralDiscount = (phoneInput) => {
+    const clean = normalizeIndianPhone(phoneInput || customerUser.phone || '');
+    if (!clean) return;
     try {
-      localStorage.setItem('pk_salon_share_discount', 'true');
+      localStorage.setItem(`pk_referral_used_${clean}`, 'true');
     } catch {
-      // ignore storage errors
+      // ignore
     }
+  };
+
+  const shareDiscountUnlocked = canUseReferralDiscount(customerUser.phone);
+  const unlockShareDiscount = () => {};
+
+  const resetPasswordByPhone = (phoneInput) => {
+    const clean = normalizeIndianPhone(phoneInput || '');
+    if (!isValidIndianPhone(clean)) {
+      return { ok: false, error: 'Please enter a valid 10-digit mobile number first.' };
+    }
+    const newPass = `PK${Math.floor(1000 + Math.random() * 9000)}`;
+    setAccounts((prev) => ({
+      ...prev,
+      [clean]: {
+        ...(prev[clean] || { name: `CLIENT ${clean.slice(-4)}`, phone: clean }),
+        phone: clean,
+        password: newPass,
+      },
+    }));
+    return { ok: true, password: newPass, phone: clean };
   };
 
   const triggerVibration = (pattern = [160, 80, 160]) => {
@@ -504,6 +547,35 @@ export function SalonProvider({ children }) {
     notifyWithVibrateAndSound(`Booking ${id} ${status}`, `Aapki booking (${id}) ka status ab "${status}" hai.`);
   };
 
+  const rescheduleBooking = (id, newDate, newTime) => {
+    const slotIdx = TIME_SLOTS_45_MIN.indexOf(newTime);
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.id === id
+          ? {
+              ...b,
+              date: newDate,
+              time: newTime,
+              tokenNumber: slotIdx >= 0 ? slotIdx + 1 : b.tokenNumber,
+              status: 'Confirmed',
+            }
+          : b
+      )
+    );
+    const msg = `Aapki booking (${id}) ko Admin ne ${newDate} at ${newTime} par reschedule kar diya hai.`;
+    setCustomerNotifications((prev) => [
+      {
+        id: `cnot-res-${Date.now()}`,
+        title: `Booking ${id} Rescheduled`,
+        message: msg,
+        time: 'Just now',
+        read: false,
+      },
+      ...prev,
+    ]);
+    notifyWithVibrateAndSound(`Booking ${id} Rescheduled`, msg);
+  };
+
   const addFeedback = ({ customer, service, rating, comment }) => {
     const item = {
       id: `rev-${Date.now()}`,
@@ -605,6 +677,12 @@ export function SalonProvider({ children }) {
         setDailyPayments,
         addBooking,
         updateBookingStatus,
+        rescheduleBooking,
+        accounts,
+        setAccounts,
+        resetPasswordByPhone,
+        canUseReferralDiscount,
+        consumeReferralDiscount,
         customers,
         setCustomers,
         reviews,

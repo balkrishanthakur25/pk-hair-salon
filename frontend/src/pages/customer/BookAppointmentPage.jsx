@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import {
@@ -43,7 +43,7 @@ export default function BookAppointmentPage() {
   const [searchParams] = useSearchParams();
   const {
     business, services, staff, bookings, addBooking, customerUser,
-    shareDiscountUnlocked, unlockShareDiscount, triggerVibration, isSalonOpen: salonOpen, triggerLoading,
+    canUseReferralDiscount, consumeReferralDiscount, triggerVibration, isSalonOpen: salonOpen, triggerLoading,
     customTokenQr, setPreviewImage
   } = useSalon();
 
@@ -68,9 +68,26 @@ export default function BookAppointmentPage() {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [paymentScreenshot, setPaymentScreenshot] = useState('');
   const [upiCopied, setUpiCopied] = useState(false);
+  const [returnedFromUpi, setReturnedFromUpi] = useState(false);
+
+  useEffect(() => {
+    if (step !== 7) return undefined;
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') {
+        setReturnedFromUpi(true);
+      }
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
+  }, [step]);
 
   const selectedService = services.find((s) => s.id === serviceId) || services[0];
   const selectedStaff = staff.find((m) => m.id === staffId) || staff[0];
+  const shareDiscountUnlocked = canUseReferralDiscount(customer.phone || customerUser.phone);
   const discountAmount = shareDiscountUnlocked ? Math.round(selectedService.price * 0.1) : 0;
   const finalPrice = Math.max(0, selectedService.price - discountAmount);
 
@@ -140,6 +157,10 @@ export default function BookAppointmentPage() {
   const handleScreenshotUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith('image/') || file.size <= 0) {
+      setError('Please upload a valid payment screenshot image (PNG/JPG).');
+      return;
+    }
     setError('');
     const reader = new FileReader();
     reader.onload = () => {
@@ -215,8 +236,11 @@ export default function BookAppointmentPage() {
       window.open(`https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
     }
 
+    if (shareDiscountUnlocked) {
+      consumeReferralDiscount(customer.phone || customerUser.phone);
+    }
     setConfirmedBooking(created);
-    triggerLoading('GENERATING ROYAL TOKEN', 1550);
+    triggerLoading('GENERATING ROYAL TOKEN', 1250);
     setStep(8);
 
     // Celebration Launcher + Phone Vibration
@@ -642,15 +666,6 @@ export default function BookAppointmentPage() {
               </div>
             </div>
 
-            {!shareDiscountUnlocked && (
-              <button
-                type="button"
-                onClick={() => { unlockShareDiscount(); triggerVibration([80, 40, 80]); }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-blue-100"
-              >
-                <Share2 size={14} /> Share PK Salon to Get 10% OFF Now
-              </button>
-            )}
           </div>
         )}
 
@@ -712,6 +727,11 @@ export default function BookAppointmentPage() {
 
             {/* Payment Screenshot Upload Box */}
             <div className="mx-auto max-w-md rounded-2xl border border-blue-200 bg-[#F8FAFF] p-4">
+              {returnedFromUpi && !paymentScreenshot && (
+                <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
+                  Payment ho gaya? Niche apna payment screenshot upload karein aur Token paayein!
+                </div>
+              )}
               <label className="block text-xs font-bold text-[#0f2d6b]">
                 Upload Payment Screenshot *
               </label>

@@ -12,13 +12,14 @@ const ADMIN_PASS = 'AMAN2026';
 export default function CustomerLoginPage() {
   const {
     business, customerUser, adminUser, setCustomerUser, setAdminUser,
-    triggerLoading, registerCustomerLogin, triggerVibration
+    triggerLoading, registerCustomerLogin, triggerVibration, accounts, setAccounts, resetPasswordByPhone
   } = useSalon();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [resetInfo, setResetInfo] = useState(null);
   const [welcomeProfile, setWelcomeProfile] = useState(null);
 
   useEffect(() => {
@@ -69,8 +70,22 @@ export default function CustomerLoginPage() {
       return;
     }
 
-    const finalName = (name.trim() || `CLIENT ${cleanPhone.slice(-4)}`).toUpperCase();
-    const generatedAvatar = generateAvatarFromName(`${finalName}-${cleanPhone}`);
+    const existingAcc = accounts?.[cleanPhone];
+    if (existingAcc?.password && existingAcc.password !== password) {
+      return setError('Incorrect password. Tap "Forgot Password?" below your number to generate a new password.');
+    }
+
+    const finalName = (name.trim() || existingAcc?.name || `CLIENT ${cleanPhone.slice(-4)}`).toUpperCase();
+    const generatedAvatar = existingAcc?.avatar || generateAvatarFromName(`${finalName}-${cleanPhone}`);
+    setAccounts((prev) => ({
+      ...prev,
+      [cleanPhone]: {
+        name: finalName,
+        phone: cleanPhone,
+        password: existingAcc?.password || password,
+        avatar: generatedAvatar,
+      },
+    }));
     setCustomerUser((prev) => ({
       ...prev,
       isLoggedIn: true,
@@ -152,17 +167,17 @@ export default function CustomerLoginPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#050505] via-[#07152E] to-[#13357B] px-4 py-8">
-      {/* Ambient Royal Gold & Blue Glows */}
+      {/* Ambient Moving Royal Gold & Blue Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.22)_0%,rgba(5,5,5,0)_70%)]"
+        className="pk-orb-float pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.28)_0%,rgba(5,5,5,0)_70%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.28)_0%,rgba(5,5,5,0)_70%)]"
+        className="pk-orb-float pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.34)_0%,rgba(5,5,5,0)_70%)]"
       />
 
-      <div className="relative z-10 w-full max-w-sm overflow-hidden rounded-3xl border border-[#D4AF37]/45 bg-white/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-md">
+      <div className="pk-glow-border pk-img-pop relative z-10 w-full max-w-sm overflow-hidden rounded-3xl bg-white/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-md">
         {/* Top Royal Gold Accent Strip */}
         <div className="h-1.5 w-full bg-gradient-to-r from-[#9E7B1C] via-[#F7E29C] to-[#D4AF37]" />
 
@@ -204,7 +219,26 @@ export default function CustomerLoginPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Phone Number *</label>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-700">Phone Number *</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    const res = resetPasswordByPhone(phone);
+                    if (!res.ok) {
+                      setResetInfo(null);
+                      setError(res.error);
+                    } else {
+                      setResetInfo(res);
+                      setPassword(res.password);
+                    }
+                  }}
+                  className="text-[11px] font-bold text-[#2563EB] hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              </div>
               <div className="relative">
                 <Phone size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2563EB]" />
                 <input
@@ -216,6 +250,14 @@ export default function CustomerLoginPage() {
                   className="w-full rounded-xl border border-blue-100 bg-[#F8FAFC] py-2.5 pr-4 pl-10 text-base text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-blue-500/15 focus:outline-none sm:text-sm"
                 />
               </div>
+              {resetInfo && (
+                <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                  New Password for <strong>{resetInfo.phone}</strong>:{' '}
+                  <span className="rounded bg-white px-2 py-0.5 font-mono font-extrabold text-[#0f2d6b] shadow-xs">
+                    {resetInfo.password}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div>

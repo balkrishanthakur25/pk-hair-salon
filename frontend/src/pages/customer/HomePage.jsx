@@ -18,8 +18,9 @@ const HERO_SLIDES = [
 export default function HomePage() {
   const {
     business, staff, bookings, customerUser, addFeedback,
-    shareDiscountUnlocked, unlockShareDiscount, triggerVibration, isSalonOpen: salonOpen, t
+    shareDiscountUnlocked, triggerVibration, isSalonOpen: salonOpen, t
   } = useSalon();
+  const prahladPhoto = staff.find((s) => s.id === 'stf-1')?.image || '/images/staff/stylist-1.png';
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const todayQueue = bookings
@@ -73,10 +74,11 @@ export default function HomePage() {
   };
 
   const handleShare = async () => {
+    const refUrl = `${window.location.origin}/?ref=${encodeURIComponent(customerUser.phone || 'PK')}`;
     const shareData = {
-      title: 'PK Salon — Hair Craft Studio',
-      text: 'Book your 30-min haircut or hair & beard slot at PK Salon (Turpura, Bastar)! Use my share link for 10% OFF.',
-      url: window.location.origin,
+      title: 'PK Hair Salon — Turpura, Bastar',
+      text: 'PK Hair Salon me slot book karein (Turpura, Bastar • Near Ram Mandir)! Naye user ko mere link se pehli booking par 10% OFF milega:',
+      url: refUrl,
     };
     try {
       if (navigator.share) {
@@ -85,12 +87,11 @@ export default function HomePage() {
         await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
       }
     } catch {
-      // user cancelled or clipboard unavailable; still unlock demo share reward
+      // ignore cancelled share
     }
-    unlockShareDiscount();
     triggerVibration([100, 50, 100]);
-    setShareMsg('10% OFF unlocked (PKSHARE10)! Auto-applied at booking.');
-    setTimeout(() => setShareMsg(''), 4000);
+    setShareMsg('Referral link copied! Naye dost ke pehli booking par 10% OFF milega.');
+    setTimeout(() => setShareMsg(''), 4500);
   };
 
   const handleTestTurnVibration = () => {
@@ -141,9 +142,9 @@ export default function HomePage() {
 
         <div className="relative flex min-h-[220px] flex-col justify-center px-5 py-7 sm:min-h-[270px] sm:px-10 sm:py-10">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/15 px-4 py-1.5 text-base font-extrabold tracking-wide text-white backdrop-blur-xs shadow-sm sm:text-xl">
-              <Sparkles size={17} className="shrink-0 text-[#F7E29C]" />
-              <span>Hi, {customerUser.isLoggedIn ? customerUser.name : 'PK GUEST'}!</span>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/90 px-4 py-1.5 text-base font-extrabold tracking-wide shadow-sm sm:text-xl">
+              <Sparkles size={17} className="shrink-0 text-[#D4AF37]" />
+              <span className="pk-name-glow">Hi, {customerUser.isLoggedIn ? customerUser.name : 'PK GUEST'}!</span>
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-5xl">
               Look Good. <span className="text-[#F7E29C]">Feel Great.</span>
@@ -181,33 +182,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Quick Rate & Slot Strip */}
-      <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <Link
-          to="/book?service=svc-1"
-          className="flex flex-col items-center justify-center rounded-2xl border border-blue-100 bg-white px-2 py-3 text-center shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300"
-        >
-          <span className="text-[10px] font-semibold text-slate-500 uppercase sm:text-xs">Hair Cutting</span>
-          <span className="mt-0.5 text-base font-extrabold text-[#1D4ED8] sm:text-lg">₹60</span>
-        </Link>
-        <Link
-          to="/book?service=svc-2"
-          className="flex flex-col items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-gradient-to-b from-[#07152E] to-[#0F2859] px-2 py-3 text-center text-white shadow-xs transition hover:-translate-y-0.5"
-        >
-          <span className="text-[10px] font-semibold text-[#F5E6B3] uppercase sm:text-xs">Hair &amp; Beard</span>
-          <span className="mt-0.5 text-base font-extrabold text-[#F7E29C] sm:text-lg">₹150</span>
-        </Link>
-        <Link
-          to="/book"
-          className="flex flex-col items-center justify-center rounded-2xl border border-blue-100 bg-white px-2 py-3 text-center shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300"
-        >
-          <span className="text-[10px] font-semibold text-slate-500 uppercase sm:text-xs">Dedicated Slot</span>
-          <span className="mt-0.5 text-base font-extrabold text-slate-900 sm:text-lg">30 Min</span>
-        </Link>
-      </section>
-
-      {/* Live "Currently Cutting" + 10-Min SMS Alert + Today's Queue (Hidden when Shop is Closed) */}
-      {salonOpen && (
+      {/* Live "Currently Cutting" + 10-Min SMS Alert + Today's Queue (Shown ONLY when active/upcoming bookings exist) */}
+      {salonOpen && (todayQueue.length > 0 || tomorrowQueueCount > 0) && (
         <>
           <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#EFF6FF] to-white p-4 shadow-sm sm:p-5">
@@ -347,20 +323,20 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Instagram Follow Card + Share & Get 10% Discount Card */}
+      {/* Instagram Follow Card (Glowing Border) + Share & Refer Card */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-pink-200 bg-gradient-to-r from-pink-50 via-white to-purple-50 p-4 shadow-sm sm:p-5">
+        <div className="pk-glow-border flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-pink-50 via-white to-purple-50 p-4 shadow-sm sm:p-5">
           <div className="flex items-center gap-3">
             <div className="relative h-12 w-12 shrink-0 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 p-0.5 shadow-sm">
               <img
-                src="/images/staff/stylist-1.png"
+                src={prahladPhoto}
                 alt="Prahlad Sen Instagram"
                 className="h-full w-full rounded-full border-2 border-white object-cover object-top"
               />
             </div>
             <div>
               <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-pink-600 uppercase">
-                <Instagram size={11} /> Follow Prahlad Sen
+                <Instagram size={11} /> Prahlad Sen
               </span>
               <p className="text-sm font-bold text-slate-900">@__.prahlad.__07</p>
               <p className="text-[11px] text-slate-500">Latest haircuts, fades &amp; grooming reels</p>
@@ -376,29 +352,29 @@ export default function HomePage() {
           </a>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#EFF6FF] via-white to-emerald-50/70 p-4 shadow-sm sm:p-5">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#07152E] via-[#0F2859] to-[#1D4ED8] p-4 text-white shadow-md sm:p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2859] to-[#2563EB] text-white shadow-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/20 text-[#F7E29C] shadow-sm">
               <Gift size={18} />
             </div>
             <div>
-              <span className="text-[10px] font-bold tracking-wider text-[#1D4ED8] uppercase">
-                Share &amp; Save
+              <span className="text-[10px] font-bold tracking-wider text-[#F7E29C] uppercase">
+                Invite &amp; Save • PK Promo
               </span>
-              <p className="text-sm font-bold text-slate-900">
-                {shareDiscountUnlocked ? '10% OFF Unlocked (PKSHARE10)' : 'Share & Get 10% OFF'}
+              <p className="text-sm font-extrabold text-white">
+                {shareDiscountUnlocked ? '10% OFF Ready for 1st Booking!' : 'Invite New Friend • 10% OFF'}
               </p>
-              <p className="text-[11px] text-slate-500">
-                {shareMsg || 'Share PK Salon with friends to unlock 10% discount'}
+              <p className="text-[11px] text-blue-100">
+                {shareMsg || 'Naye user ko link bhejein — pehli booking par 10% OFF!'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 active:scale-95"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F2C76B] px-4 py-2 text-xs font-extrabold text-[#050505] shadow-sm transition hover:-translate-y-0.5 active:scale-95"
           >
-            <Share2 size={13} /> {shareDiscountUnlocked ? 'Shared ✓' : 'Share'}
+            <Share2 size={13} /> Share
           </button>
         </div>
       </section>
@@ -427,6 +403,7 @@ export default function HomePage() {
             </div>
             <div>
               <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">{business.name} — Shop Location</h2>
+              <p className="text-xs font-semibold text-[#1D4ED8]">Owner: PRAHLAD SEN</p>
               <p className="text-xs text-slate-600">
                 {business.address} ({business.landmark})
               </p>
@@ -494,7 +471,7 @@ export default function HomePage() {
 
             <div className="mx-auto h-20 w-20 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 p-1 shadow-lg">
               <img
-                src="/images/staff/stylist-1.png"
+                src={prahladPhoto}
                 alt="Prahlad Sen Instagram Profile"
                 className="h-full w-full rounded-full border-2 border-white object-cover object-top"
               />
