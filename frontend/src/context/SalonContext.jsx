@@ -390,7 +390,7 @@ export function SalonProvider({ children }) {
         id: `not-${Date.now()}`,
         type: record.paymentScreenshot ? 'Advance Payment' : 'New Booking',
         title: record.paymentScreenshot
-          ? `Advance Payment ₹${record.price} — ${record.customerName} (Token #${nextToken})`
+          ? `Advance Payment ₹${record.advancePaid || 20} — ${record.customerName} (Token #${nextToken})`
           : `Token #${nextToken} Booked (${bookingId})`,
         message: `${record.customerName} (${cleanPhone}) booked ${record.serviceName} with ${record.staffName} on ${record.date} at ${record.time}${
           record.paymentScreenshot

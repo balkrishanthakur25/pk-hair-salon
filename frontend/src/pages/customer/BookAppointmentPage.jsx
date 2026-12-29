@@ -14,6 +14,7 @@ import defaultPaymentQr from '../../assets/pk-payment-qr.jpg';
 const STEPS = ['Service', 'Staff', 'Date', 'Time', 'Details', 'Summary', 'Payment', 'Token'];
 const ADMIN_WHATSAPP_NUMBER = '916268485404';
 const DEFAULT_UPI_ID = '7974575860@ybl';
+const ADVANCE_AMOUNT = 20;
 
 const parseTimeToMinutes = (slot) => {
   const [time, period] = slot.split(' ');
@@ -133,7 +134,7 @@ export default function BookAppointmentPage() {
     customTokenQr?.mode === 'upi' && customTokenQr.upiId
       ? customTokenQr.upiId.trim()
       : DEFAULT_UPI_ID;
-  const upiPayHref = `upi://pay?pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent('PK HAIR SALON')}&am=${finalPrice}&cu=INR&tn=${encodeURIComponent(`Advance Token - ${customer.fullName || 'Client'}`)}`;
+  const upiPayHref = `upi://pay?pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent('PK HAIR SALON')}&am=${ADVANCE_AMOUNT}&cu=INR&tn=${encodeURIComponent(`Advance ₹20 Token - ${customer.fullName || 'Client'}`)}`;
 
   const handleScreenshotUpload = (e) => {
     const file = e.target.files?.[0];
@@ -186,16 +187,18 @@ export default function BookAppointmentPage() {
       time,
       duration: 30,
       price: finalPrice,
+      advancePaid: ADVANCE_AMOUNT,
+      remainingAmount: Math.max(0, finalPrice - ADVANCE_AMOUNT),
       notes: customer.notes.trim(),
       paymentMethod: 'UPI Advance',
-      paymentStatus: channel === 'whatsapp' ? 'Paid (WhatsApp Proof)' : 'Paid (Web Screenshot)',
+      paymentStatus: channel === 'whatsapp' ? 'Advance ₹20 Paid (WhatsApp)' : 'Advance ₹20 Paid (Web)',
       paymentScreenshot,
       paymentChannel: channel === 'whatsapp' ? 'WhatsApp (6268485404)' : 'Web Dashboard',
     });
 
     if (channel === 'whatsapp') {
       const msg =
-        `*PK HAIR SALON — ADVANCE PAYMENT*%0A` +
+        `*PK HAIR SALON — ADVANCE PAYMENT (₹${ADVANCE_AMOUNT})*%0A` +
         `Booking ID: ${created.id}%0A` +
         `Token: #${created.tokenNumber}%0A` +
         `Name: ${created.customerName}%0A` +
@@ -203,7 +206,9 @@ export default function BookAppointmentPage() {
         `Service: ${created.serviceName} (30 min)%0A` +
         `Barber: ${created.staffName}%0A` +
         `Date & Time: ${created.date} at ${created.time}%0A` +
-        `Advance Paid: ₹${created.price}%0A` +
+        `Total Service Price: ₹${created.price}%0A` +
+        `Advance Paid: ₹${ADVANCE_AMOUNT}%0A` +
+        `Remaining at Salon: ₹${Math.max(0, created.price - ADVANCE_AMOUNT)}%0A` +
         `UPI ID: ${activeUpiId}%0A` +
         `(Payment screenshot attached & also sent to Admin Dashboard)`;
       window.open(`https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
@@ -528,8 +533,16 @@ export default function BookAppointmentPage() {
                 </div>
               )}
               <div className="flex justify-between border-t border-blue-200 pt-3 font-bold">
-                <span>Total Price</span>
+                <span>Total Service Price</span>
                 <span className="text-[#1D4ED8]">₹{finalPrice}</span>
+              </div>
+              <div className="flex justify-between text-emerald-700 font-bold">
+                <span>Advance Payment Required (Now)</span>
+                <span>₹{ADVANCE_AMOUNT}</span>
+              </div>
+              <div className="flex justify-between text-xs text-slate-600">
+                <span>Remaining Payable at Salon</span>
+                <span className="font-semibold">₹{Math.max(0, finalPrice - ADVANCE_AMOUNT)}</span>
               </div>
             </div>
             {!shareDiscountUnlocked && (
@@ -549,10 +562,10 @@ export default function BookAppointmentPage() {
           <div className="space-y-4">
             <div className="text-center">
               <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">
-                Step 7: Advance Payment (₹{finalPrice})
+                Step 7: Advance Payment (₹{ADVANCE_AMOUNT} Required)
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Scan QR or open PhonePe/UPI to pay <strong>₹{finalPrice}</strong>, then upload your payment screenshot to generate your VIP Token.
+                Scan QR or open PhonePe/UPI to pay <strong>₹{ADVANCE_AMOUNT} advance</strong> (remaining <strong>₹{Math.max(0, finalPrice - ADVANCE_AMOUNT)}</strong> at salon), then upload your payment screenshot to generate your VIP Token.
               </p>
             </div>
 
@@ -569,7 +582,7 @@ export default function BookAppointmentPage() {
                   href={upiPayHref}
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5F259F] to-[#7C3AED] px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-95"
                 >
-                  <Smartphone size={15} /> Open PhonePe / Pay ₹{finalPrice}
+                  <Smartphone size={15} /> Open PhonePe / Pay ₹{ADVANCE_AMOUNT}
                 </a>
                 <button
                   type="button"
