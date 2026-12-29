@@ -245,18 +245,17 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Admin Welcome Greeting */}
-        <div className="no-print mb-4 px-1 pt-1">
-          <h2 className="text-lg font-extrabold tracking-tight text-[#0f2d6b] sm:text-2xl">
-            Hi <span className="text-[#2563EB]">Prahlad Sen</span>,{' '}
-            <span className="bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#B45309] bg-clip-text text-transparent">
+        {/* Admin Welcome Greeting (Only on Admin Home /admin) */}
+        {location.pathname === '/admin' && (
+          <div className="no-print mb-4 px-1 pt-1">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#0f2d6b] sm:text-3xl">
+              Hi <span className="text-[#2563EB]">Prahlad Sen</span>,
+            </h2>
+            <p className="mt-1 bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#B45309] bg-clip-text text-sm font-bold text-transparent sm:text-base">
               aapka aapke shop par swagat hai!
-            </span>
-          </h2>
-          <p className="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">
-            PK Hair Salon • Admin Control Panel
-          </p>
-        </div>
+            </p>
+          </div>
+        )}
 
         <main key={location.pathname} className="pk-page-enter flex-1">
           <Outlet />
