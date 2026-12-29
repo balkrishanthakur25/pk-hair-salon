@@ -245,11 +245,17 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Sub-header Mix-Color Greeting */}
-        <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-          <h2 className="bg-gradient-to-r from-[#07152E] via-[#1D4ED8] to-[#B45309] bg-clip-text text-sm font-extrabold tracking-tight text-transparent sm:text-lg">
-            Hi Prahlad Sen, aapka aapke shop par swagat hai!
+        {/* Admin Welcome Greeting */}
+        <div className="no-print mb-4 px-1 pt-1">
+          <h2 className="text-lg font-extrabold tracking-tight text-[#0f2d6b] sm:text-2xl">
+            Hi <span className="text-[#2563EB]">Prahlad Sen</span>,{' '}
+            <span className="bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#B45309] bg-clip-text text-transparent">
+              aapka aapke shop par swagat hai!
+            </span>
           </h2>
+          <p className="mt-0.5 text-xs font-medium text-slate-500 sm:text-sm">
+            PK Hair Salon • Admin Control Panel
+          </p>
         </div>
 
         <main key={location.pathname} className="pk-page-enter flex-1">
