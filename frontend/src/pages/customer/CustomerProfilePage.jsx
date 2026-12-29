@@ -89,7 +89,7 @@ export default function CustomerProfilePage() {
                 type="button"
                 onClick={() => {
                   setCustomerUser((p) => ({ ...p, isLoggedIn: false }));
-                  navigate('/');
+                  navigate('/login');
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
               >

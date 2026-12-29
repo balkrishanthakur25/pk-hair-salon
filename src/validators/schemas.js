@@ -38,6 +38,22 @@ const changePasswordSchema = z.object({
   }),
 });
 
+const customerRegisterSchema = z.object({
+  body: z.object({
+    fullName: z.string().min(2).max(120),
+    phone: z.string().regex(phoneRegex, 'Please enter a valid 10-digit mobile number'),
+    email: z.string().email().optional().or(z.literal('')),
+    password: z.string().min(4).max(100),
+  }),
+});
+
+const customerLoginSchema = z.object({
+  body: z.object({
+    phone: z.string().regex(phoneRegex, 'Please enter a valid 10-digit mobile number'),
+    password: z.string().min(4).max(100),
+  }),
+});
+
 const rescheduleBookingSchema = z.object({
   params: z.object({ id: z.string().uuid() }),
   body: z.object({
@@ -263,6 +279,8 @@ module.exports = {
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
+  customerRegisterSchema,
+  customerLoginSchema,
   createBookingSchema,
   updateBookingStatusSchema,
   rescheduleBookingSchema,

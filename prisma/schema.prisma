@@ -191,6 +191,7 @@ model Customer {
   fullName     String    @map("full_name")
   phone        String    @unique
   email        String?   @unique
+  passwordHash String?   @map("password_hash")
   dateOfBirth  DateTime? @map("date_of_birth") @db.Date
   notes        String?
   loyaltyPoints Int      @default(0) @map("loyalty_points")

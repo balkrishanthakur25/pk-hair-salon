@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Home, Scissors, Calendar, Image, Tag, Users, Gift, Phone,
-  UserRound, ClipboardList, Info, Menu, X, LogOut, ChevronLeft, Clock, Instagram, MapPin, ArrowLeft, Bell, CheckCheck, ShieldCheck, Trash2
+  UserRound, ClipboardList, Info, Menu, X, LogOut, ChevronLeft, Clock, Instagram, MapPin, ArrowLeft, Bell, CheckCheck, ShieldCheck, Trash2, Search
 } from 'lucide-react';
 import { useSalon } from '../context/SalonContext';
 import BrandLogo from '../components/common/BrandLogo';
@@ -61,11 +61,13 @@ export default function CustomerLayout() {
   const [permBusy, setPermBusy] = useState(false);
   const {
     business, customerUser, setCustomerUser, isSalonOpen: salonOpen,
-    customerNotifications, setCustomerNotifications, t, triggerVibration
+    customerNotifications, setCustomerNotifications, t, triggerVibration,
+    servicesSearch, setServicesSearch
   } = useSalon();
   const navigate = useNavigate();
   const location = useLocation();
   const showBack = location.pathname !== '/home';
+  const isServicesPage = location.pathname === '/services';
 
   const unreadCustCount = customerNotifications.filter((n) => !n.read).length;
 
@@ -92,7 +94,7 @@ export default function CustomerLayout() {
 
   const handleLogout = () => {
     setCustomerUser((prev) => ({ ...prev, isLoggedIn: false }));
-    navigate('/');
+    navigate('/login');
   };
 
   return (
@@ -202,42 +204,68 @@ export default function CustomerLayout() {
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col p-3 pb-20 sm:p-5 md:pb-5">
-        <header className="pk-navbar-glow sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-[#050814] via-[#07152E] to-[#0B1D3F] px-3 text-white sm:h-16 sm:px-5">
-          <div className="flex items-center gap-2">
+        {/* White Premium Navbar with Animated Blue-Red Gradient Border */}
+        <header className="pk-navbar-glow sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-white/95 px-3 text-[#0F2859] backdrop-blur-md sm:h-16 sm:px-5">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="rounded-xl border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 active:scale-95 lg:hidden"
+              className="inline-flex items-center justify-center rounded-xl border border-blue-100 bg-[#F8FAFF] p-2 text-[#1D4ED8] transition hover:bg-blue-50 active:scale-95 lg:hidden"
             >
-              <Menu size={19} />
+              <Menu size={18} />
             </button>
             {showBack && (
               <button
                 type="button"
                 onClick={handleBack}
                 aria-label="Go Back"
-                className="no-print inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:border-blue-400 hover:bg-white/20 active:scale-95"
+                className="no-print inline-flex items-center gap-1 rounded-xl border border-blue-100 bg-[#F8FAFF] px-2.5 py-1.5 text-xs font-bold text-[#0F2859] transition hover:border-blue-300 hover:text-[#1D4ED8] active:scale-95"
               >
-                <ArrowLeft size={14} /> <span className="hidden xs:inline sm:inline">Back</span>
+                <ArrowLeft size={14} /> <span className="hidden sm:inline">Back</span>
               </button>
             )}
-            <span className="hidden text-xs font-extrabold tracking-widest text-blue-100 uppercase lg:inline">
+            <span className={`text-xs font-extrabold tracking-widest text-[#0F2859] uppercase ${isServicesPage ? 'hidden xl:inline' : 'hidden lg:inline'}`}>
               PK HAIR SALON
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Services Search Inside Navbar (Only visible on /services) */}
+          {isServicesPage && (
+            <div className="relative mx-1 flex-1 max-w-xs sm:max-w-sm">
+              <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#2563EB]" />
+              <input
+                type="text"
+                value={servicesSearch}
+                onChange={(e) => setServicesSearch(e.target.value)}
+                placeholder="Search services..."
+                aria-label="Search services"
+                className="w-full rounded-xl border border-blue-200 bg-[#F8FAFF] py-1.5 pr-7 pl-8 text-xs font-medium text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              />
+              {servicesSearch && (
+                <button
+                  type="button"
+                  onClick={() => setServicesSearch('')}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap sm:gap-2">
             {/* Open / Closed Status Pill */}
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold sm:px-3 sm:text-xs ${
+              className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold sm:px-3 sm:py-1.5 sm:text-xs ${
                 salonOpen
-                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                  : 'border-red-400/50 bg-red-500/20 text-red-200'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'border-red-200 bg-red-50 text-red-600'
               }`}
             >
-              <Clock size={12} />
-              {salonOpen ? t('Open', 'Khula Hai') : t('Closed', 'Band Hai')}
+              <Clock size={12} className="shrink-0" />
+              <span>{salonOpen ? t('Open', 'Khula Hai') : t('Closed', 'Band Hai')}</span>
             </span>
 
             {/* Customer Notification Bell (Rings, Vibrates & Glows when unread) */}
@@ -248,10 +276,10 @@ export default function CustomerLayout() {
                 setNotifOpen(true);
               }}
               aria-label="Customer Notifications"
-              className={`relative rounded-full p-2 transition ${
+              className={`relative inline-flex items-center justify-center rounded-full p-2 transition ${
                 unreadCustCount > 0
-                  ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.75)]'
-                  : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
+                  ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.65)]'
+                  : 'border border-blue-100 bg-[#F8FAFF] text-[#0F2859] hover:bg-blue-50'
               }`}
             >
               {unreadCustCount > 0 && (
@@ -271,14 +299,14 @@ export default function CustomerLayout() {
             {/* User Avatar + Name in Navbar */}
             <Link
               to="/profile"
-              className="flex shrink-0 items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pr-2.5 pl-1 text-white transition hover:-translate-y-0.5 hover:border-blue-400 hover:bg-white/20 sm:pr-3"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-100 bg-[#F8FAFF] py-1 pr-2.5 pl-1 text-[#0F2859] transition hover:border-blue-300 hover:bg-blue-50 sm:pr-3"
             >
               <img
                 src={customerUser.avatar}
                 alt={customerUser.name}
                 className="h-7 w-7 shrink-0 rounded-full object-cover"
               />
-              <span className="hidden max-w-[90px] truncate whitespace-nowrap text-xs font-semibold text-white sm:inline sm:max-w-none">
+              <span className="hidden max-w-[90px] truncate whitespace-nowrap text-xs font-bold text-[#0F2859] sm:inline sm:max-w-none">
                 {customerUser.isLoggedIn ? customerUser.name : 'Guest'}
               </span>
             </Link>
@@ -421,14 +449,14 @@ export default function CustomerLayout() {
         </footer>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-blue-100 bg-white/95 py-2 shadow-lg backdrop-blur-md md:hidden">
+      {/* Mobile Bottom Navigation (HOME, SERVICE, BOOK, TOKEN, PROFILE) */}
+      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 gap-1 border-t border-blue-100 bg-white/95 px-1.5 py-1.5 shadow-lg backdrop-blur-md md:hidden">
         {[
-          { to: '/home', label: 'Home', icon: Home },
-          { to: '/services', label: 'Services', icon: Scissors },
-          { to: '/book', label: 'Book', icon: Calendar },
-          { to: '/my-appointments', label: 'Tokens', icon: ClipboardList },
-          { to: '/profile', label: 'Profile', icon: UserRound },
+          { to: '/home', label: 'HOME', icon: Home },
+          { to: '/services', label: 'SERVICE', icon: Scissors },
+          { to: '/book', label: 'BOOK', icon: Calendar },
+          { to: '/my-appointments', label: 'TOKEN', icon: ClipboardList },
+          { to: '/profile', label: 'PROFILE', icon: UserRound },
         ].map((item) => {
           const Icon = item.icon;
           return (
@@ -436,13 +464,15 @@ export default function CustomerLayout() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
-                  isActive ? 'text-[#2563EB]' : 'text-slate-500'
+                `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold tracking-wide transition-all duration-200 ${
+                  isActive
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] shadow-2xs'
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
                 }`
               }
             >
-              <Icon size={18} />
-              <span>{item.label}</span>
+              <Icon size={17} className="shrink-0" />
+              <span className="whitespace-nowrap">{item.label}</span>
             </NavLink>
           );
         })}

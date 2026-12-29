@@ -219,25 +219,25 @@
   animation: pk-slow-spin 34s linear infinite reverse;
 }
 
-/* Navbar animated White + Electric Blue + Red glowing border */
+/* White Navbar subtle animated Blue + Red gradient border */
 .pk-navbar-glow {
   position: relative;
-  box-shadow: 0 0 22px rgba(37, 99, 235, 0.35), 0 0 12px rgba(239, 68, 68, 0.2);
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.08), 0 1px 6px rgba(239, 68, 68, 0.06);
 }
 
 .pk-navbar-glow::before {
   content: "";
   position: absolute;
   inset: 0;
-  padding: 2px;
+  padding: 1.5px;
   border-radius: inherit;
   background: conic-gradient(
     from var(--pk-angle),
-    #ffffff,
     #2563eb,
     #38bdf8,
     #ef4444,
-    #ffffff
+    #e2e8f0,
+    #2563eb
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -245,7 +245,7 @@
   mask-composite: exclude;
   pointer-events: none;
   z-index: 2;
-  animation: pk-rotate-border 3.6s linear infinite;
+  animation: pk-rotate-border 5s linear infinite;
 }
 
 @keyframes pk-bell-ring {

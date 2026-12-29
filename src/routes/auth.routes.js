@@ -9,6 +9,8 @@ const {
   forgotPasswordSchema,
   resetPasswordSchema,
   changePasswordSchema,
+  customerRegisterSchema,
+  customerLoginSchema,
 } = require('../validators/schemas');
 
 const router = express.Router();
@@ -58,6 +60,8 @@ router.post('/admin/login', authRateLimiter, validate(loginSchema), authControll
  *       401: { description: Invalid email or password }
  */
 router.post('/staff/login', authRateLimiter, validate(loginSchema), authController.staffLogin);
+router.post('/customer/register', authRateLimiter, validate(customerRegisterSchema), authController.customerRegister);
+router.post('/customer/login', authRateLimiter, validate(customerLoginSchema), authController.customerLogin);
 
 /**
  * @openapi

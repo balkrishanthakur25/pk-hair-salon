@@ -3,7 +3,7 @@ import { Outlet, NavLink, Link, useNavigate, Navigate, useLocation } from 'react
 import {
   LayoutDashboard, Calendar, CalendarDays, Users, Scissors, FolderKanban,
   UserCheck, Image, Gift, Wallet, Star, BarChart3, Bell, Settings, UserRound,
-  Menu, X, LogOut, ExternalLink, ChevronLeft, Power, ArrowLeft
+  Menu, X, LogOut, ExternalLink, ChevronLeft, Power, ArrowLeft, Home
 } from 'lucide-react';
 import { useSalon } from '../context/SalonContext';
 import BrandLogo from '../components/common/BrandLogo';
@@ -73,7 +73,7 @@ export default function AdminLayout() {
 
   const handleLogout = () => {
     setAdminUser((prev) => ({ ...prev, isLoggedIn: false }));
-    navigate('/');
+    navigate('/login');
   };
 
   return (
@@ -169,41 +169,41 @@ export default function AdminLayout() {
       </aside>
 
       {/* Right Main Area */}
-      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5">
-        {/* Top Dark Navy Bar with Animated White-Blue-Red Border */}
-        <header className="pk-navbar-glow sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-[#050814] via-[#07152E] to-[#0B1D3F] px-3 text-white sm:h-16 sm:px-5">
-          <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-col p-3 pb-20 sm:p-5 sm:pb-20">
+        {/* Top White Navbar with Subtle Animated Blue-Red Border */}
+        <header className="pk-navbar-glow sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl bg-white/95 px-3 text-[#0F2859] backdrop-blur-md sm:h-16 sm:px-5">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar"
-              className="rounded-xl border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 lg:hidden"
+              className="inline-flex items-center justify-center rounded-xl border border-blue-100 bg-[#F8FAFF] p-2 text-[#1D4ED8] hover:bg-blue-50 lg:hidden"
             >
-              <Menu size={19} />
+              <Menu size={18} />
             </button>
             {showBack && (
               <button
                 type="button"
                 onClick={handleBack}
-                className="no-print inline-flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white transition hover:border-blue-400 hover:bg-white/20 active:scale-95"
+                className="no-print inline-flex items-center gap-1 rounded-xl border border-blue-100 bg-[#F8FAFF] px-2.5 py-1.5 text-xs font-bold text-[#0F2859] transition hover:border-blue-300 hover:text-[#1D4ED8] active:scale-95"
               >
                 <ArrowLeft size={14} /> <span className="hidden sm:inline">Back</span>
               </button>
             )}
-            <span className="hidden text-xs font-extrabold tracking-widest text-blue-100 uppercase lg:inline">
+            <span className="hidden text-xs font-extrabold tracking-widest text-[#0F2859] uppercase lg:inline">
               PK HAIR SALON • ADMIN
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-3">
             {/* 1-Click Admin Shop ON/OFF Toggle */}
             <button
               type="button"
               onClick={() => setShopMode(isSalonOpen ? 'closed' : 'open')}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all duration-200 active:scale-95 ${
                 isSalonOpen
-                  ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
-                  : 'border-red-400/50 bg-red-500/20 text-red-200 hover:bg-red-500/30'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                  : 'border-red-200 bg-red-50 text-red-600 hover:bg-red-100'
               }`}
               title="Click to turn Shop Open or Closed"
             >
@@ -213,10 +213,10 @@ export default function AdminLayout() {
 
             <Link
               to="/admin/notifications"
-              className={`relative rounded-full p-2 transition ${
+              className={`relative inline-flex items-center justify-center rounded-full p-2 transition ${
                 unreadCount > 0
-                  ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.75)]'
-                  : 'border border-white/20 bg-white/10 text-white hover:bg-white/20'
+                  ? 'bg-gradient-to-br from-red-500 to-amber-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.65)]'
+                  : 'border border-blue-100 bg-[#F8FAFF] text-[#0F2859] hover:bg-blue-50'
               }`}
               title={unreadCount > 0 ? `${unreadCount} unread notifications` : 'Notifications'}
             >
@@ -226,19 +226,19 @@ export default function AdminLayout() {
                   className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/50 animate-ping"
                 />
               )}
-              <Bell size={18} className={unreadCount > 0 ? 'pk-bell-ring relative z-10' : 'relative z-10'} />
+              <Bell size={17} className={unreadCount > 0 ? 'pk-bell-ring relative z-10' : 'relative z-10'} />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 z-20 flex h-4 w-4 items-center justify-center rounded-full bg-[#050505] text-[10px] font-bold text-[#F7E29C] ring-2 ring-white">
                   {unreadCount}
                 </span>
               )}
             </Link>
-            <Link to="/admin/profile" className="flex items-center gap-2.5 text-right">
+            <Link to="/admin/profile" className="inline-flex items-center gap-2 text-right">
               <div className="hidden sm:block">
-                <p className="text-xs font-bold text-white">{adminUser.name}</p>
-                <p className="text-[11px] text-blue-200">{adminUser.role}</p>
+                <p className="text-xs font-bold text-[#0F2859]">{adminUser.name}</p>
+                <p className="text-[11px] text-slate-500">{adminUser.role}</p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-gradient-to-br from-[#D4AF37] to-[#F2C76B] text-xs font-extrabold text-[#050505]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-gradient-to-br from-[#0F2859] to-[#2563EB] text-xs font-extrabold text-white">
                 PK
               </div>
             </Link>
@@ -261,6 +261,37 @@ export default function AdminLayout() {
           <span className="font-semibold text-slate-700">PK Salon Admin</span>
         </footer>
       </div>
+
+      {/* Admin Fixed Bottom Navigation (Home, Booking, Advance Payment) */}
+      <nav
+        aria-label="Admin bottom navigation"
+        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-blue-100 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-md lg:left-[276px]"
+      >
+        {[
+          { to: '/admin', label: 'Home', icon: Home, end: true },
+          { to: '/admin/bookings', label: 'Booking', icon: Calendar },
+          { to: '/admin/payments', label: 'Advance Payment', icon: Wallet },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                `flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold whitespace-nowrap transition-all duration-200 ${
+                  isActive
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] shadow-2xs'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`
+              }
+            >
+              <Icon size={16} className="shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
     </div>
   );
 }

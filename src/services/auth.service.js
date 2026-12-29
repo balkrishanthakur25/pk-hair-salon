@@ -376,9 +376,97 @@ const getActiveSessions = async (user) => {
   });
 };
 
+const normalizeCustomerPhone = (phone = '') => {
+  const digits = String(phone).replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+};
+
+const registerCustomer = async ({ fullName, phone, email, password }) => {
+  const cleanPhone = normalizeCustomerPhone(phone);
+  const existing = await prisma.customer.findUnique({ where: { phone: cleanPhone } });
+  if (existing) {
+    throw new AppError('This mobile number is already registered. Please log in instead.', 409);
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  let customer;
+  try {
+    customer = await prisma.customer.create({
+      data: {
+        fullName: fullName.trim().toUpperCase(),
+        phone: cleanPhone,
+        email: email && email.trim() ? email.trim().toLowerCase() : null,
+        passwordHash,
+      },
+      select: {
+        id: true,
+        fullName: true,
+        phone: true,
+        email: true,
+        loyaltyPoints: true,
+        totalVisits: true,
+        createdAt: true,
+      },
+    });
+  } catch (err) {
+    if (err?.code === 'P2002') {
+      throw new AppError('This mobile number or email is already registered. Please log in instead.', 409);
+    }
+    throw err;
+  }
+
+  const accessToken = signAccessToken({
+    id: customer.id,
+    actorType: 'CUSTOMER',
+    role: 'CUSTOMER',
+    email: customer.email,
+  });
+
+  return { customer, accessToken };
+};
+
+const loginCustomer = async ({ phone, password }) => {
+  const cleanPhone = normalizeCustomerPhone(phone);
+  const customer = await prisma.customer.findUnique({ where: { phone: cleanPhone } });
+  if (!customer || !customer.isActive || !customer.passwordHash) {
+    throw new AppError('Invalid mobile number or password.', 401);
+  }
+
+  const isValid = await bcrypt.compare(password, customer.passwordHash);
+  if (!isValid) {
+    throw new AppError('Invalid mobile number or password.', 401);
+  }
+
+  await prisma.customer.update({
+    where: { id: customer.id },
+    data: { lastVisitAt: new Date() },
+  });
+
+  const accessToken = signAccessToken({
+    id: customer.id,
+    actorType: 'CUSTOMER',
+    role: 'CUSTOMER',
+    email: customer.email,
+  });
+
+  return {
+    customer: {
+      id: customer.id,
+      fullName: customer.fullName,
+      phone: customer.phone,
+      email: customer.email,
+      loyaltyPoints: customer.loyaltyPoints,
+      totalVisits: customer.totalVisits,
+    },
+    accessToken,
+  };
+};
+
 module.exports = {
   loginAdmin,
   loginStaff,
+  registerCustomer,
+  loginCustomer,
   refreshSession,
   logout,
   forgotPassword,

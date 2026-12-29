@@ -18,6 +18,7 @@ import CustomerLoginPage from '../pages/customer/CustomerLoginPage';
 import CustomerSignupPage from '../pages/customer/CustomerSignupPage';
 import CustomerProfilePage from '../pages/customer/CustomerProfilePage';
 import MyAppointmentsPage from '../pages/customer/MyAppointmentsPage';
+import { useSalon } from '../context/SalonContext';
 
 // Admin Pages (15 + unified login)
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage';
@@ -36,11 +37,18 @@ import AdminNotificationsPage from '../pages/admin/AdminNotificationsPage';
 import AdminSettingsPage from '../pages/admin/AdminSettingsPage';
 import AdminProfilePage from '../pages/admin/AdminProfilePage';
 
+function EntryAuthRoute() {
+  const { hasRegisteredAccount, customerUser, adminUser } = useSalon();
+  if (adminUser.isLoggedIn) return <Navigate to="/admin" replace />;
+  if (customerUser.isLoggedIn) return <Navigate to="/home" replace />;
+  return hasRegisteredAccount ? <CustomerLoginPage /> : <CustomerSignupPage />;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* 1. Login Page appears first */}
-      <Route path="/" element={<CustomerLoginPage />} />
+      {/* 1. First Visit -> Create Account; Returning / Logout -> Login */}
+      <Route path="/" element={<EntryAuthRoute />} />
       <Route path="/login" element={<CustomerLoginPage />} />
       <Route path="/signup" element={<CustomerSignupPage />} />
 

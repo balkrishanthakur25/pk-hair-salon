@@ -17,6 +17,16 @@ const staffLogin = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Staff login successful.', result);
 });
 
+const customerRegister = asyncHandler(async (req, res) => {
+  const result = await authService.registerCustomer(req.body);
+  return sendSuccess(res, 201, 'Account created successfully.', result);
+});
+
+const customerLogin = asyncHandler(async (req, res) => {
+  const result = await authService.loginCustomer(req.body);
+  return sendSuccess(res, 200, 'Login successful.', result);
+});
+
 const refresh = asyncHandler(async (req, res) => {
   const tokens = await authService.refreshSession({
     refreshToken: req.body.refreshToken,
@@ -70,6 +80,8 @@ const revokeSession = asyncHandler(async (req, res) => {
 module.exports = {
   adminLogin,
   staffLogin,
+  customerRegister,
+  customerLogin,
   refresh,
   logout,
   forgotPassword,

@@ -164,6 +164,7 @@ export function SalonProvider({ children }) {
   const [notifications, setNotifications] = usePersistedState('pk_salon_notifications_v2', INITIAL_NOTIFICATIONS);
   const [customerNotifications, setCustomerNotifications] = usePersistedState('pk_salon_cust_notif_v2', []);
   const [lang, setLang] = usePersistedState('pk_salon_lang', 'en');
+  const [servicesSearch, setServicesSearch] = useState('');
   const toggleLang = () => setLang((prev) => (prev === 'en' ? 'hi' : 'en'));
   const t = (en, hi) => (lang === 'hi' ? hi : en);
 
@@ -244,6 +245,66 @@ export function SalonProvider({ children }) {
 
   const shareDiscountUnlocked = canUseReferralDiscount(customerUser.phone);
   const unlockShareDiscount = () => {};
+
+  const hasRegisteredAccount = (() => {
+    try {
+      return localStorage.getItem('pk_has_account') === 'true' || Object.keys(accounts || {}).length > 0;
+    } catch {
+      return Object.keys(accounts || {}).length > 0;
+    }
+  })();
+
+  const markAccountCreated = () => {
+    try {
+      localStorage.setItem('pk_has_account', 'true');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const registerCustomerAccount = async ({ fullName, phone, email = '', password, avatar }) => {
+    const cleanPhone = normalizeIndianPhone(phone);
+    if (!isValidIndianPhone(cleanPhone)) {
+      return { ok: false, error: 'Please enter a valid 10-digit Indian mobile number (starting with 6-9).' };
+    }
+    if (accounts?.[cleanPhone]) {
+      return { ok: false, error: 'This mobile number is already registered. Please log in instead.' };
+    }
+
+    const apiBase = import.meta.env.VITE_API_URL || '';
+    if (apiBase) {
+      try {
+        const res = await fetch(`${apiBase}/api/v1/auth/customer/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName, phone: cleanPhone, email, password }),
+        });
+        if (res.status === 409) {
+          return { ok: false, error: 'This mobile number is already registered. Please log in instead.' };
+        }
+      } catch {
+        // Fallback cleanly to local persistence when backend URL is unreachable
+      }
+    }
+
+    const upperName = String(fullName || `CLIENT ${cleanPhone.slice(-4)}`).trim().toUpperCase();
+    const finalAvatar = avatar || generateAvatarFromName(`${upperName}-${cleanPhone}`);
+    setAccounts((prev) => ({
+      ...prev,
+      [cleanPhone]: {
+        name: upperName,
+        phone: cleanPhone,
+        email: email || '',
+        password,
+        avatar: finalAvatar,
+      },
+    }));
+    markAccountCreated();
+    return {
+      ok: true,
+      account: { name: upperName, phone: cleanPhone, email: email || '', avatar: finalAvatar },
+    };
+  };
 
   const resetPasswordByPhone = (phoneInput) => {
     const clean = normalizeIndianPhone(phoneInput || '');
@@ -680,7 +741,12 @@ export function SalonProvider({ children }) {
         rescheduleBooking,
         accounts,
         setAccounts,
+        hasRegisteredAccount,
+        markAccountCreated,
+        registerCustomerAccount,
         resetPasswordByPhone,
+        servicesSearch,
+        setServicesSearch,
         canUseReferralDiscount,
         consumeReferralDiscount,
         customers,

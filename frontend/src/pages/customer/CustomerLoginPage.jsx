@@ -13,7 +13,7 @@ const ADMIN_PASS = 'AMAN2026';
 export default function CustomerLoginPage() {
   const {
     business, customerUser, adminUser, setCustomerUser, setAdminUser,
-    triggerLoading, registerCustomerLogin, triggerVibration, accounts, setAccounts, resetPasswordByPhone
+    triggerLoading, registerCustomerLogin, triggerVibration, accounts, setAccounts, resetPasswordByPhone, markAccountCreated
   } = useSalon();
   const navigate = useNavigate();
   const [name, setName] = useState('');
@@ -87,6 +87,7 @@ export default function CustomerLoginPage() {
         avatar: generatedAvatar,
       },
     }));
+    markAccountCreated();
     setCustomerUser((prev) => ({
       ...prev,
       isLoggedIn: true,
