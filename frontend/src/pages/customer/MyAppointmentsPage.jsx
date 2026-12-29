@@ -10,7 +10,7 @@ import { downloadTokenPng, saveTokenToGallery } from '../../utils/tokenDownload'
 import TokenCard from '../../components/customer/TokenCard';
 
 export default function MyAppointmentsPage() {
-  const { bookings, updateBookingStatus, business, customTokenQr, t } = useSalon();
+  const { bookings, updateBookingStatus, business, customTokenQr, t, setPreviewImage } = useSalon();
   const navigate = useNavigate();
   const [tab, setTab] = useState('today');
   const [selected, setSelected] = useState(null);
@@ -122,7 +122,7 @@ export default function MyAppointmentsPage() {
         )}
       </div>
 
-      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`Token #${selected?.tokenNumber || ''} (Click to Flip QR)`}>
+      <Modal isOpen={Boolean(selected)} onClose={() => setSelected(null)} title={`VIP Token #${selected?.tokenNumber || ''}`}>
         {selected && (
           <div className="space-y-4">
             <TokenCard booking={selected} />
@@ -134,27 +134,23 @@ export default function MyAppointmentsPage() {
               >
                 <Download size={14} /> Download Token
               </button>
-              <button
-                type="button"
-                onClick={() => saveTokenToGallery(selected, customTokenQr)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37] bg-[#07152E] px-3 py-2.5 text-xs font-semibold text-[#F7E29C]"
-              >
-                <ImageDown size={14} /> Save to Gallery
-              </button>
               <a
                 href={buildWhatsAppShareUrl(selected)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] py-2.5 text-xs font-semibold text-white"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2.5 text-xs font-semibold text-white"
               >
                 <MessageCircle size={14} /> WhatsApp Token
               </a>
-              <a
-                href={`tel:${business.phone}`}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white"
-              >
-                <Phone size={14} /> Call: {business.phone}
-              </a>
+              {selected.paymentScreenshot && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(selected.paymentScreenshot)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37] bg-[#07152E] px-3 py-2.5 text-xs font-semibold text-[#F7E29C]"
+                >
+                  <ImageDown size={14} /> View Payment Screenshot
+                </button>
+              )}
             </div>
           </div>
         )}

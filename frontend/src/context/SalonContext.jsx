@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { BUSINESS_INFO, isSalonOpenNow } from '../data/business';
 import defaultPaymentQr from '../assets/pk-payment-qr.jpg';
 import { SERVICE_CATEGORIES, INITIAL_SERVICES, INITIAL_OFFERS } from '../data/services';
@@ -529,6 +529,60 @@ export function SalonProvider({ children }) {
     ]);
     return item;
   };
+
+  // Auto-vibrate & alert customer 10 minutes before their appointment turn
+  useEffect(() => {
+    const parseSlotMins = (slot) => {
+      if (!slot || typeof slot !== 'string') return null;
+      const [timePart, period] = slot.split(' ');
+      if (!timePart || !period) return null;
+      let [h, m] = timePart.split(':').map(Number);
+      if (period === 'PM' && h !== 12) h += 12;
+      if (period === 'AM' && h === 12) h = 0;
+      return h * 60 + m;
+    };
+
+    const checkUpcomingTurns = () => {
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const userPhone = normalizeIndianPhone(customerUser.phone || '');
+
+      bookings.forEach((b) => {
+        if (b.date !== todayIso || b.status !== 'Confirmed') return;
+        if (userPhone && normalizeIndianPhone(b.customerPhone) !== userPhone) return;
+        const slotMins = parseSlotMins(b.time);
+        if (slotMins === null) return;
+        const diff = slotMins - nowMins;
+        if (diff > 0 && diff <= 10) {
+          const alertKey = `pk_10min_alert_${b.id}`;
+          try {
+            if (localStorage.getItem(alertKey) === 'true') return;
+            localStorage.setItem(alertKey, 'true');
+          } catch {
+            // ignore storage errors
+          }
+          const title = `10 Min Left! Token #${b.tokenNumber}`;
+          const msg = `Aapka number (${b.time}) 10 minute me aane wala hai. Jaldi PK Hair Salon aayein!`;
+          notifyWithVibrateAndSound(title, msg);
+          setCustomerNotifications((prev) => [
+            {
+              id: `cnot-10m-${b.id}`,
+              title,
+              message: msg,
+              time: 'Just now',
+              read: false,
+            },
+            ...prev,
+          ]);
+        }
+      });
+    };
+
+    checkUpcomingTurns();
+    const timer = setInterval(checkUpcomingTurns, 20000);
+    return () => clearInterval(timer);
+  }, [bookings, customerUser.phone]);
 
   return (
     <SalonContext.Provider

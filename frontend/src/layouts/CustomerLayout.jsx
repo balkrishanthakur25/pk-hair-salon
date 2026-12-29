@@ -201,7 +201,7 @@ export default function CustomerLayout() {
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col p-3 pb-20 sm:p-5 md:pb-5">
-        <header className="mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] px-3 shadow-sm sm:h-16 sm:px-5">
+        <header className="sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-white/95 via-[#F8FAFF]/95 to-[#EFF6FF]/95 px-3 shadow-sm backdrop-blur-md sm:h-16 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -242,7 +242,10 @@ export default function CustomerLayout() {
             {/* Customer Notification Bell (Rings, Vibrates & Glows when unread) */}
             <button
               type="button"
-              onClick={() => setNotifOpen(true)}
+              onClick={() => {
+                triggerVibration([160, 70, 160]);
+                setNotifOpen(true);
+              }}
               aria-label="Customer Notifications"
               className={`relative rounded-full p-2 transition ${
                 unreadCustCount > 0
@@ -408,7 +411,7 @@ export default function CustomerLayout() {
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-pink-600 hover:underline"
             >
-              <Instagram size={14} /> Follow Prahlad Sen
+              <Instagram size={14} /> Prahlad Sen
             </a>
             <Link to="/about" className="font-semibold text-[#2563EB] hover:underline">
               About Shop

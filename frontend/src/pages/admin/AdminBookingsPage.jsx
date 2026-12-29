@@ -17,7 +17,7 @@ const STATUS_PILL = {
 };
 
 export default function AdminBookingsPage() {
-  const { bookings, setBookings, services, staff, addBooking, updateBookingStatus, customTokenQr } = useSalon();
+  const { bookings, setBookings, services, staff, addBooking, updateBookingStatus, customTokenQr, setPreviewImage } = useSalon();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const deleteBooking = (id) => setBookings((prev) => prev.filter((b) => b.id !== id));
   const [search, setSearch] = useState('');
@@ -311,6 +311,15 @@ export default function AdminBookingsPage() {
               >
                 <Printer size={14} /> Print Receipt
               </button>
+              {selected.paymentScreenshot && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(selected.paymentScreenshot)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white"
+                >
+                  <Eye size={14} /> View Payment Screenshot
+                </button>
+              )}
             </div>
           </div>
         )}

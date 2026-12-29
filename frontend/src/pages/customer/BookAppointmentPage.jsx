@@ -44,7 +44,7 @@ export default function BookAppointmentPage() {
   const {
     business, services, staff, bookings, addBooking, customerUser,
     shareDiscountUnlocked, unlockShareDiscount, triggerVibration, isSalonOpen: salonOpen, triggerLoading,
-    customTokenQr
+    customTokenQr, setPreviewImage
   } = useSalon();
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -186,7 +186,7 @@ export default function BookAppointmentPage() {
       staffName: selectedStaff.name,
       date,
       time,
-      duration: 30,
+      duration: selectedService.duration || 40,
       price: finalPrice,
       advancePaid: ADVANCE_AMOUNT,
       remainingAmount: Math.max(0, finalPrice - ADVANCE_AMOUNT),
@@ -292,12 +292,12 @@ export default function BookAppointmentPage() {
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   ) : null}
                 </div>
-                <p className={`mt-1 truncate text-[11px] font-medium ${isSelected ? 'text-blue-100' : bookedBy ? 'text-red-600' : 'text-slate-500'}`}>
+                    <p className={`mt-1 truncate text-[11px] font-medium ${isSelected ? 'text-blue-100' : bookedBy ? 'text-red-600' : 'text-slate-500'}`}>
                   {bookedBy
                     ? `Booked: ${bookedBy} (#${bookedToken})`
                     : disabled
                     ? 'Unavailable'
-                    : `Token #${TIME_SLOTS_45_MIN.indexOf(slot) + 1} • 30m`}
+                    : `Token #${TIME_SLOTS_45_MIN.indexOf(slot) + 1} • ${selectedService.duration === 60 ? '1 hr' : `${selectedService.duration || 40}m`}`}
                 </p>
               </div>
             );
@@ -420,7 +420,6 @@ export default function BookAppointmentPage() {
                     <div className="flex flex-1 flex-col justify-between p-3">
                       <div>
                         <p className="line-clamp-2 text-xs font-bold text-slate-900 sm:text-sm">{svc.name}</p>
-                        <p className="mt-0.5 text-[11px] text-slate-500">30 mins</p>
                       </div>
                       <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
                         <span className="text-sm font-extrabold text-[#1D4ED8] sm:text-base">₹{svc.price}</span>
@@ -587,39 +586,67 @@ export default function BookAppointmentPage() {
           </div>
         )}
 
-        {/* Step 6: Summary */}
+        {/* Step 6: Clean & Clear Booking Summary */}
         {step === 6 && (
-          <div>
-            <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 6: Booking Summary</h2>
-            <div className="mt-4 space-y-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-5 text-sm">
-              <div className="flex justify-between"><span className="text-slate-500">Service</span><span className="font-semibold">{selectedService.name} (30 min)</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Barber</span><span className="font-semibold">{selectedStaff.name}</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Date &amp; Time</span><span className="font-semibold">{date} at {time}</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">Customer</span><span className="font-semibold">{customer.fullName} ({customer.phone})</span></div>
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 6: Booking Summary</h2>
+              <p className="text-xs text-slate-500">Apni booking details aur ₹20 advance payment check karein.</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-blue-100 bg-[#F8FAFF] p-4 text-xs sm:grid-cols-2 sm:p-5">
+              <div className="rounded-xl bg-white p-3 shadow-xs">
+                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Service</span>
+                <p className="mt-0.5 text-sm font-extrabold text-[#0f2d6b]">{selectedService.name}</p>
+                <p className="text-[11px] text-slate-500">
+                  Lagbhag {selectedService.duration === 60 ? '1 Hour (60 min)' : `${selectedService.duration || 40} min`}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white p-3 shadow-xs">
+                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Barber &amp; Time</span>
+                <p className="mt-0.5 text-sm font-extrabold text-slate-900">{selectedStaff.name}</p>
+                <p className="text-[11px] font-semibold text-[#1D4ED8]">{date} • {time}</p>
+              </div>
+              <div className="rounded-xl bg-white p-3 shadow-xs sm:col-span-2">
+                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Customer</span>
+                <p className="mt-0.5 text-sm font-bold text-slate-900">{customer.fullName} • {customer.phone}</p>
+              </div>
+            </div>
+
+            {/* Crystal-Clear Payment Breakdown */}
+            <div className="rounded-2xl border border-blue-200 bg-white p-4 shadow-xs space-y-2.5 text-sm">
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span>Service Price ({selectedService.name})</span>
+                <span className="font-bold text-slate-900">₹{selectedService.price}</span>
+              </div>
               {shareDiscountUnlocked && (
-                <div className="flex justify-between text-emerald-600 font-semibold">
-                  <span>Share Discount (10% PKSHARE10)</span>
+                <div className="flex items-center justify-between text-xs font-semibold text-emerald-600">
+                  <span>Share Discount (10% OFF)</span>
                   <span>-₹{discountAmount}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-blue-200 pt-3 font-bold">
-                <span>Total Service Price</span>
-                <span className="text-[#1D4ED8]">₹{finalPrice}</span>
+              <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-sm font-extrabold text-slate-900">
+                <span>Total Bill</span>
+                <span>₹{finalPrice}</span>
               </div>
-              <div className="flex justify-between text-emerald-700 font-bold">
-                <span>Advance Payment Required (Now)</span>
-                <span>₹{ADVANCE_AMOUNT}</span>
-              </div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>Remaining Payable at Salon</span>
-                <span className="font-semibold">₹{Math.max(0, finalPrice - ADVANCE_AMOUNT)}</span>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
+                  <span className="block text-[10px] font-bold text-emerald-700 uppercase">Abhi Pay Karein (Advance)</span>
+                  <span className="mt-0.5 block text-xl font-black text-emerald-700">₹{ADVANCE_AMOUNT}</span>
+                </div>
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-center">
+                  <span className="block text-[10px] font-bold text-[#1D4ED8] uppercase">Salon Me Baaki Dein</span>
+                  <span className="mt-0.5 block text-xl font-black text-[#0f2d6b]">₹{Math.max(0, finalPrice - ADVANCE_AMOUNT)}</span>
+                </div>
               </div>
             </div>
+
             {!shareDiscountUnlocked && (
               <button
                 type="button"
                 onClick={() => { unlockShareDiscount(); triggerVibration([80, 40, 80]); }}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-blue-100"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-[#EFF6FF] py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-blue-100"
               >
                 <Share2 size={14} /> Share PK Salon to Get 10% OFF Now
               </button>
@@ -647,12 +674,19 @@ export default function BookAppointmentPage() {
                 className="mx-auto max-h-[360px] w-full rounded-2xl object-contain bg-[#11151E]"
               />
 
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
                 <a
                   href={upiPayHref}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5F259F] to-[#7C3AED] px-4 py-2.5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                  className="relative inline-flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#5F259F] via-[#7C3AED] to-[#6D28D9] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(124,58,237,0.65)] ring-1 ring-purple-300/60 transition hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(167,139,250,0.85)] active:scale-95"
                 >
-                  <Smartphone size={15} /> Open PhonePe / Pay ₹{ADVANCE_AMOUNT}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-1 rounded-xl bg-gradient-to-r from-purple-400/20 via-white/25 to-purple-400/20 blur-xs"
+                  />
+                  <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[13px] font-black text-[#5F259F] shadow-xs">
+                    पे
+                  </span>
+                  <span className="relative z-10">Pay ₹{ADVANCE_AMOUNT}</span>
                 </a>
                 <button
                   type="button"
@@ -745,27 +779,13 @@ export default function BookAppointmentPage() {
 
             <TokenCard booking={confirmedBooking} />
 
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => downloadTokenPng(confirmedBooking, customTokenQr)}
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
               >
                 <Download size={15} /> Download Token (PNG)
-              </button>
-              <button
-                type="button"
-                onClick={() => saveTokenToGallery(confirmedBooking, customTokenQr)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37] bg-[#07152E] px-5 py-2.5 text-xs font-semibold text-[#F7E29C] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
-              >
-                <ImageDown size={15} /> Save to Gallery
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="no-print inline-flex items-center gap-2 rounded-xl border border-[#D4AF37] bg-[#050505] px-4 py-2.5 text-xs font-semibold text-[#D4AF37] shadow-md transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-              >
-                <Printer size={15} /> Print Token
               </button>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
@@ -777,12 +797,15 @@ export default function BookAppointmentPage() {
               >
                 <MessageCircle size={15} /> Share on WhatsApp
               </a>
-              <a
-                href={`tel:${business.phone}`}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 active:scale-95"
-              >
-                <Phone size={15} /> Call Salon: {business.phone}
-              </a>
+              {confirmedBooking.paymentScreenshot && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewImage(confirmedBooking.paymentScreenshot)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37] bg-[#07152E] px-4 py-2.5 text-xs font-semibold text-[#F7E29C] shadow-md transition hover:opacity-95"
+                >
+                  <ImageDown size={15} /> View Payment Screenshot
+                </button>
+              )}
               <Link to="/home" className="rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-blue-50">
                 Back to Home
               </Link>

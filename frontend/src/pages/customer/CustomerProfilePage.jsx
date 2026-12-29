@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, Calendar, Save, Upload, Award } from 'lucide-react';
+import { Award, Calendar, Camera, ChevronDown, ChevronUp, LogOut, Save, Settings, ShieldCheck, UserRound } from 'lucide-react';
 import { useSalon, generateAvatarFromName } from '../../context/SalonContext';
-import BrandLogo from '../../components/common/BrandLogo';
 import AppPreferencesPanel from '../../components/common/AppPreferencesPanel';
 
 export default function CustomerProfilePage() {
@@ -15,12 +14,18 @@ export default function CustomerProfilePage() {
     avatar: customerUser.avatar || generateAvatarFromName(customerUser.name),
   });
   const [saved, setSaved] = useState(false);
+  const [showPrefs, setShowPrefs] = useState(false);
 
   const handlePhotoUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setForm((prev) => ({ ...prev, avatar: url }));
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, avatar: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSave = (e) => {
@@ -44,81 +49,174 @@ export default function CustomerProfilePage() {
   const loyaltyPercent = Math.min(100, (loyaltyProgress / 5) * 100);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <BrandLogo size="sm" showText={false} />
-          <img
-            src={form.avatar}
-            alt={customerUser.name}
-            className="h-14 w-14 rounded-full border border-slate-200 object-cover"
-          />
-          <div>
-            <h1 className="text-xl font-bold text-[#0f2d6b]">{customerUser.name}</h1>
-            <p className="text-xs text-slate-500">{customerUser.phone || 'Guest'} {customerUser.email ? `• ${customerUser.email}` : ''}</p>
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Modern Profile Cover & Header Card */}
+      <div className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm">
+        <div className="h-24 bg-gradient-to-r from-[#07152E] via-[#13357B] to-[#2563EB] sm:h-28" />
+        <div className="px-5 pb-5 sm:px-7">
+          <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <div className="relative">
+                <img
+                  src={form.avatar}
+                  alt={customerUser.name}
+                  className="h-24 w-24 rounded-full border-4 border-white bg-white object-cover shadow-md"
+                />
+                <label
+                  title="Change Profile Photo"
+                  className="absolute right-0 bottom-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#0F2859] text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                >
+                  <Camera size={14} />
+                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                </label>
+              </div>
+              <div className="pb-1">
+                <h1 className="text-xl font-extrabold text-[#0f2d6b] sm:text-2xl">{customerUser.name}</h1>
+                <p className="text-xs font-medium text-slate-500">
+                  +91 {customerUser.phone || 'Guest'} {customerUser.email ? `• ${customerUser.email}` : ''}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/my-appointments"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-[#F8FAFF] px-4 py-2 text-xs font-bold text-[#0F2859] transition hover:bg-blue-50"
+              >
+                <Calendar size={14} className="text-[#2563EB]" /> My Appointments
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomerUser((p) => ({ ...p, isLoggedIn: false }));
+                  navigate('/');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
+              >
+                <LogOut size={14} /> Logout
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="flex gap-2.5">
-          <Link to="/my-appointments" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700">
-            <Calendar size={14} className="text-[#6366F1]" /> My Appointments
-          </Link>
-          <button
-            type="button"
-            onClick={() => { setCustomerUser((p) => ({ ...p, isLoggedIn: false })); navigate('/'); }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-4 py-2 text-xs font-semibold text-red-600"
-          >
-            <LogOut size={14} /> Logout
-          </button>
+
+          {/* Compact Loyalty Strip */}
+          <div className="mt-5 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#F8FAFF] via-white to-amber-50/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F2859] text-[#F7E29C]">
+                  <Award size={18} />
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold text-[#0f2d6b]">
+                    {myVisits} Total Visits • {loyaltyProgress}/5 Toward Reward
+                  </p>
+                  <p className="text-[11px] text-slate-500">5th Visit = Free Beard Trim / 15% OFF</p>
+                </div>
+              </div>
+              <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-800">
+                VIP Loyalty
+              </span>
+            </div>
+            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#0F2859] via-[#2563EB] to-[#D4AF37] transition-all duration-500"
+                style={{ width: `${Math.max(10, loyaltyPercent)}%` }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* PK Salon Loyalty Card */}
-      <div className="rounded-2xl border border-blue-200 bg-gradient-to-r from-[#0F2859] via-[#13357B] to-[#2563EB] p-5 text-white shadow-md">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-              <Award size={20} className="text-amber-300" />
+      {/* Personal Information Form */}
+      <form onSubmit={handleSave} className="rounded-3xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]">
+              <UserRound size={17} />
             </div>
             <div>
-              <p className="text-xs font-bold tracking-wider text-blue-200 uppercase">PK Salon Loyalty</p>
-              <h2 className="text-base font-extrabold">{myVisits} Total Visits • {loyaltyProgress}/5 Toward Reward</h2>
+              <h2 className="text-base font-bold text-[#163a7a]">Personal Information</h2>
+              <p className="text-[11px] text-slate-500">Update your name, mobile number, or email.</p>
             </div>
           </div>
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-amber-200">
-            5th Visit = Free Beard Trim / 15% OFF
-          </span>
-        </div>
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/20">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300 transition-all duration-500"
-            style={{ width: `${Math.max(10, loyaltyPercent)}%` }}
-          />
-        </div>
-      </div>
-
-      <form onSubmit={handleSave} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-[#163a7a]">Edit Profile &amp; Photo</h2>
-        {saved && <p className="mt-2 text-xs font-semibold text-emerald-600">Profile updated!</p>}
-
-        <div className="mt-4 flex flex-wrap items-center gap-4">
-          <img src={form.avatar} alt="Avatar preview" className="h-16 w-16 rounded-full border border-slate-200 object-cover" />
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-[#F8F9FB] px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-            <Upload size={14} className="text-[#6366F1]" /> Upload Custom Photo
-            <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-          </label>
+          {saved && (
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+              Saved!
+            </span>
+          )}
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <input type="text" placeholder="YOUR NAME" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value.toUpperCase() })} className="rounded-xl border border-slate-200 bg-[#F8F9FB] px-4 py-3 text-sm uppercase text-slate-900" />
-          <input type="tel" placeholder="Phone Number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="rounded-xl border border-slate-200 bg-[#F8F9FB] px-4 py-3 text-sm text-slate-900" />
-          <input type="email" placeholder="Email (Optional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="rounded-xl border border-slate-200 bg-[#F8F9FB] px-4 py-3 text-sm text-slate-900 sm:col-span-2" />
+        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-slate-600">Full Name</label>
+            <input
+              type="text"
+              placeholder="YOUR NAME"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value.toUpperCase() })}
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold uppercase text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-slate-600">Mobile Number</label>
+            <input
+              type="tel"
+              placeholder="Phone Number"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-[11px] font-bold text-slate-600">Email Address (Optional)</label>
+            <input
+              type="email"
+              placeholder="example@email.com"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-sm text-slate-900 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            />
+          </div>
         </div>
-        <button type="submit" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#131519] px-5 py-2.5 text-xs font-semibold text-white">
-          <Save size={15} /> Save Changes
+
+        <button
+          type="submit"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:opacity-95 active:scale-95"
+        >
+          <Save size={14} /> Save Profile
         </button>
       </form>
 
-      <AppPreferencesPanel />
+      {/* Clean Collapsible Settings & Permissions Card */}
+      <div className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-sm">
+        <button
+          type="button"
+          onClick={() => setShowPrefs((p) => !p)}
+          className="flex w-full items-center justify-between gap-3 p-5 text-left transition hover:bg-[#F8FAFF]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#1D4ED8]">
+              <Settings size={17} />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#163a7a]">App Settings &amp; Permissions</h2>
+              <p className="text-[11px] text-slate-500">
+                Manage English / Hinglish language &amp; app permissions.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1D4ED8]">
+            <ShieldCheck size={14} />
+            {showPrefs ? 'Hide' : 'Manage'}
+            {showPrefs ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </span>
+        </button>
+
+        {showPrefs && (
+          <div className="border-t border-slate-100 p-4 sm:p-5">
+            <AppPreferencesPanel />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -170,8 +170,8 @@ export default function AdminLayout() {
 
       {/* Right Main Area */}
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5">
-        {/* Top White Bar */}
-        <header className="mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200/70 bg-white px-3 shadow-sm sm:h-16 sm:px-5">
+        {/* Top White Bar (Fixed/Sticky at top) */}
+        <header className="sticky top-2 z-30 mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200/70 bg-white/95 px-3 shadow-sm backdrop-blur-md sm:h-16 sm:px-5">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -247,8 +247,8 @@ export default function AdminLayout() {
 
         {/* Sub-header Mix-Color Greeting */}
         <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-          <h2 className="bg-gradient-to-r from-[#07152E] via-[#1D4ED8] to-[#B45309] bg-clip-text text-base font-extrabold tracking-tight text-transparent sm:text-xl">
-            Hi, PK Admin!
+          <h2 className="bg-gradient-to-r from-[#07152E] via-[#1D4ED8] to-[#B45309] bg-clip-text text-sm font-extrabold tracking-tight text-transparent sm:text-lg">
+            Hi Prahlad Sen, aapka aapke shop par swagat hai!
           </h2>
         </div>
 
