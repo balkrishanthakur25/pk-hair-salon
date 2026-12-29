@@ -171,16 +171,25 @@ export default function AdminLayout() {
       {/* Right Main Area */}
       <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5">
         {/* Top White Bar */}
-        <header className="mb-3 flex h-14 items-center justify-between rounded-2xl bg-white px-4 shadow-sm border border-slate-200/70 sm:h-16 sm:px-5">
-          <div className="flex items-center gap-3">
+        <header className="mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200/70 bg-white px-3 shadow-sm sm:h-16 sm:px-5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar"
               className="rounded-xl border border-slate-200 p-2 text-slate-700 lg:hidden"
             >
-              <Menu size={20} />
+              <Menu size={19} />
             </button>
+            {showBack && (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="no-print inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-[#F8FAFF] px-2.5 py-1.5 text-xs font-bold text-[#0F2859] shadow-xs transition hover:border-[#2563EB] hover:text-[#1D4ED8] active:scale-95"
+              >
+                <ArrowLeft size={14} /> <span className="hidden sm:inline">Back</span>
+              </button>
+            )}
             <span className="hidden text-xs font-bold tracking-wider text-[#0F2859]/70 uppercase lg:inline">
               PK HAIR SALON • ADMIN
             </span>
@@ -236,22 +245,11 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        {/* Sub-header Mix-Color Greeting + Universal Back Button */}
-        <div className="no-print mb-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2.5">
-            {showBack && (
-              <button
-                type="button"
-                onClick={handleBack}
-                className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0F2859] shadow-xs transition-all duration-200 hover:-translate-x-0.5 hover:border-[#2563EB] hover:text-[#1D4ED8] active:scale-95"
-              >
-                <ArrowLeft size={14} /> Back
-              </button>
-            )}
-            <h2 className="bg-gradient-to-r from-[#07152E] via-[#1D4ED8] to-[#B45309] bg-clip-text text-base font-extrabold tracking-tight text-transparent sm:text-xl">
-              Hi, PK Admin!
-            </h2>
-          </div>
+        {/* Sub-header Mix-Color Greeting */}
+        <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 className="bg-gradient-to-r from-[#07152E] via-[#1D4ED8] to-[#B45309] bg-clip-text text-base font-extrabold tracking-tight text-transparent sm:text-xl">
+            Hi, PK Admin!
+          </h2>
         </div>
 
         <main key={location.pathname} className="pk-page-enter flex-1">

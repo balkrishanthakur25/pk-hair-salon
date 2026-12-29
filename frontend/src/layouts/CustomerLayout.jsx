@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Home, Scissors, Calendar, Image, Tag, Users, Gift, Phone,
-  UserRound, ClipboardList, Info, Menu, X, LogOut, ChevronLeft, Clock, Instagram, MapPin, ArrowLeft, Bell, CheckCheck, ShieldCheck
+  UserRound, ClipboardList, Info, Menu, X, LogOut, ChevronLeft, Clock, Instagram, MapPin, ArrowLeft, Bell, CheckCheck, ShieldCheck, Trash2
 } from 'lucide-react';
 import { useSalon } from '../context/SalonContext';
 import BrandLogo from '../components/common/BrandLogo';
@@ -201,16 +201,26 @@ export default function CustomerLayout() {
 
       {/* Main Workspace */}
       <div className="flex min-w-0 flex-1 flex-col p-3 pb-20 sm:p-5 md:pb-5">
-        <header className="mb-3 flex h-14 items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] px-4 shadow-sm sm:h-16 sm:px-5">
-          <div className="flex items-center gap-3">
+        <header className="mb-3 flex h-14 items-center justify-between gap-2 rounded-2xl border border-blue-100 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] px-3 shadow-sm sm:h-16 sm:px-5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
               className="rounded-xl border border-blue-200 bg-white p-2 text-[#1D4ED8] transition active:scale-95 lg:hidden"
             >
-              <Menu size={20} />
+              <Menu size={19} />
             </button>
+            {showBack && (
+              <button
+                type="button"
+                onClick={handleBack}
+                aria-label="Go Back"
+                className="no-print inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F2859] shadow-xs transition hover:border-[#2563EB] hover:text-[#1D4ED8] active:scale-95"
+              >
+                <ArrowLeft size={14} /> <span className="hidden xs:inline sm:inline">Back</span>
+              </button>
+            )}
             <span className="hidden text-xs font-bold tracking-wider text-[#0F2859]/70 uppercase lg:inline">
               PK HAIR SALON
             </span>
@@ -315,19 +325,6 @@ export default function CustomerLayout() {
           <PwaInstallAndUpdate variant="banner" />
         )}
 
-        {/* Universal Back Button on Inner Pages */}
-        {showBack && (
-          <div className="no-print mb-3 flex items-center px-0.5">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-bold text-[#0F2859] shadow-xs transition-all duration-200 hover:-translate-x-0.5 hover:border-[#2563EB] hover:text-[#1D4ED8] active:scale-95"
-            >
-              <ArrowLeft size={14} /> Back
-            </button>
-          </div>
-        )}
-
         <main key={location.pathname} className="pk-page-enter flex-1">
           <Outlet />
         </main>
@@ -339,14 +336,23 @@ export default function CustomerLayout() {
           title={t('Notifications', 'Aapke Notifications')}
         >
           <div className="space-y-3">
-            {unreadCustCount > 0 && (
-              <div className="flex justify-end">
+            {customerNotifications.length > 0 && (
+              <div className="flex items-center justify-end gap-2">
+                {unreadCustCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={markAllCustRead}
+                    className="inline-flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] hover:bg-blue-100"
+                  >
+                    <CheckCheck size={14} /> {t('Mark Read', 'Read Karein')}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={markAllCustRead}
-                  className="inline-flex items-center gap-1 rounded-xl bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] hover:bg-blue-100"
+                  onClick={() => setCustomerNotifications([])}
+                  className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100"
                 >
-                  <CheckCheck size={14} /> {t('Mark All Read', 'Sab Read Karein')}
+                  <Trash2 size={14} /> {t('Clear All', 'Sab Delete Karein')}
                 </button>
               </div>
             )}
@@ -358,13 +364,29 @@ export default function CustomerLayout() {
               customerNotifications.map((n) => (
                 <div
                   key={n.id}
-                  className={`rounded-xl border p-3 text-xs ${
+                  onClick={() =>
+                    setCustomerNotifications((prev) => prev.filter((item) => item.id !== n.id))
+                  }
+                  className={`cursor-pointer rounded-xl border p-3 text-xs transition hover:border-blue-300 ${
                     n.read ? 'border-slate-200 bg-slate-50' : 'border-blue-200 bg-blue-50/70'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-slate-900">{n.title}</span>
-                    <span className="text-[10px] text-slate-500">{n.time}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-slate-500">{n.time}</span>
+                      <button
+                        type="button"
+                        aria-label="Delete notification"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCustomerNotifications((prev) => prev.filter((item) => item.id !== n.id));
+                        }}
+                        className="rounded-lg border border-red-200 bg-white p-1 text-red-500 hover:bg-red-50"
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
                   </div>
                   <p className="mt-1 text-slate-600">{n.message}</p>
                 </div>

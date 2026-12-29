@@ -233,6 +233,39 @@ export function SalonProvider({ children }) {
     }
   };
 
+  const notifyWithVibrateAndSound = (title, body) => {
+    triggerVibration([180, 70, 180, 70, 220]);
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      }
+    } catch {
+      // ignore audio autoplay blocks
+    }
+    try {
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, {
+          body,
+          icon: '/images/pk-royal-logo.jpg',
+          vibrate: [200, 80, 200],
+        });
+      }
+    } catch {
+      // ignore notification policy errors
+    }
+  };
+
   // Admin-controlled Shop Open / Closed mode: 'auto' | 'open' | 'closed'
   const [shopMode, setShopMode] = useState(() => {
     try {
@@ -447,6 +480,12 @@ export function SalonProvider({ children }) {
       },
       ...prev,
     ]);
+    notifyWithVibrateAndSound(
+      record.paymentScreenshot
+        ? `Advance Payment ₹${record.advancePaid || 20} — ${record.customerName}`
+        : `Token #${nextToken} Booked`,
+      `${record.serviceName} with ${record.staffName} on ${record.date} at ${record.time}`
+    );
     return record;
   };
 
@@ -462,6 +501,7 @@ export function SalonProvider({ children }) {
       },
       ...prev,
     ]);
+    notifyWithVibrateAndSound(`Booking ${id} ${status}`, `Aapki booking (${id}) ka status ab "${status}" hai.`);
   };
 
   const addFeedback = ({ customer, service, rating, comment }) => {
@@ -475,7 +515,7 @@ export function SalonProvider({ children }) {
       reply: '',
     };
     setReviews((prev) => [item, ...prev]);
-    triggerVibration([200, 90, 200]);
+    notifyWithVibrateAndSound(`New ${rating}★ Feedback from ${customer}`, comment);
     setNotifications((prev) => [
       {
         id: `not-rev-${Date.now()}`,

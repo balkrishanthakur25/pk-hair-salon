@@ -287,42 +287,50 @@ export default function BookAppointmentPage() {
         </div>
       )}
 
-      {/* Stepper Card */}
-      <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Compact Candle / Progress Stepper */}
+      <div className="rounded-2xl border border-blue-100 bg-white px-4 py-3.5 shadow-sm sm:px-5 sm:py-4">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold text-[#0f2d6b] sm:text-2xl">Book Appointment</h1>
-            <p className="text-xs text-slate-500">30 mins per person (1:00–1:30 PM Lunch) • Instant Token</p>
+            <h1 className="text-lg font-bold text-[#0f2d6b] sm:text-xl">Book Appointment</h1>
+            <p className="text-[11px] text-slate-500">
+              {STEPS[step - 1]} • 30 mins/person (1:00–1:30 PM Lunch)
+            </p>
           </div>
-          <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
-            Step {step} of 7
+          <span className="shrink-0 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-extrabold text-[#1D4ED8]">
+            Step {step} / {STEPS.length}
           </span>
         </div>
 
-        <div className="mt-5 grid grid-cols-7 gap-1 sm:gap-2">
-          {STEPS.map((label, idx) => {
-            const num = idx + 1;
-            const active = step === num;
-            const done = step > num;
-            return (
-              <div key={label} className="text-center">
-                <div
-                  className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition sm:h-8 sm:w-8 ${
+        {/* Candle Progress Bar */}
+        <div className="mt-3">
+          <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#0F2859] via-[#2563EB] to-[#D4AF37] transition-all duration-300"
+              style={{ width: `${Math.round((step / STEPS.length) * 100)}%` }}
+            />
+          </div>
+          <div className="mt-1.5 flex items-center justify-between px-0.5">
+            {STEPS.map((label, idx) => {
+              const num = idx + 1;
+              const active = step === num;
+              const done = step > num;
+              return (
+                <span
+                  key={label}
+                  className={`text-[9.5px] font-semibold transition sm:text-[10.5px] ${
                     done
-                      ? 'bg-emerald-500 text-white'
+                      ? 'text-emerald-600'
                       : active
-                      ? 'bg-gradient-to-r from-[#0F2859] to-[#2563EB] text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-500'
+                      ? 'font-extrabold text-[#1D4ED8]'
+                      : 'text-slate-400'
                   }`}
                 >
-                  {done ? <Check size={13} /> : num}
-                </div>
-                <span className={`mt-1 hidden text-[11px] sm:block ${active ? 'font-bold text-[#1D4ED8]' : 'text-slate-400'}`}>
-                  {label}
+                  <span className="sm:hidden">{num}</span>
+                  <span className="hidden sm:inline">{label}</span>
                 </span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -338,15 +346,25 @@ export default function BookAppointmentPage() {
         {step === 1 && (
           <div>
             <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">Step 1: Select Service</h2>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Kisi bhi service par tap karein aur seedha <strong>Book</strong> dabayein.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {services.filter((s) => s.active).map((svc) => {
                 const isSelected = serviceId === svc.id;
                 return (
-                  <button
+                  <div
                     key={svc.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setServiceId(svc.id)}
-                    className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition-all duration-200 ${
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setServiceId(svc.id);
+                      }
+                    }}
+                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border text-left transition-all duration-200 ${
                       isSelected
                         ? 'border-[#2563EB] bg-gradient-to-b from-[#EFF6FF] to-white shadow-md ring-2 ring-blue-500/20'
                         : 'border-blue-100 bg-white hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm'
@@ -355,9 +373,19 @@ export default function BookAppointmentPage() {
                     <div className="relative h-24 w-full overflow-hidden bg-slate-100 sm:h-32">
                       <img src={svc.image} alt={svc.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                       {isSelected && (
-                        <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm">
-                          <Check size={13} />
-                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setServiceId(svc.id);
+                            setStep(2);
+                          }}
+                          className="absolute inset-0 flex items-center justify-center bg-[#07152E]/55 backdrop-blur-[1px] transition hover:bg-[#07152E]/65"
+                        >
+                          <span className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F2C76B] px-3.5 py-1.5 text-xs font-extrabold text-[#050505] shadow-lg">
+                            Book Now <ArrowRight size={13} />
+                          </span>
+                        </button>
                       )}
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-3">
@@ -367,12 +395,24 @@ export default function BookAppointmentPage() {
                       </div>
                       <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
                         <span className="text-sm font-extrabold text-[#1D4ED8] sm:text-base">₹{svc.price}</span>
-                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-[#2563EB]' : 'text-slate-400'}`}>
-                          {isSelected ? 'Selected' : 'Tap'}
-                        </span>
+                        {isSelected ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setServiceId(svc.id);
+                              setStep(2);
+                            }}
+                            className="rounded-lg bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-2.5 py-1 text-[10px] font-extrabold text-white shadow-xs active:scale-95"
+                          >
+                            Book →
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-semibold text-slate-400">Tap</span>
+                        )}
                       </div>
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -563,10 +603,10 @@ export default function BookAppointmentPage() {
           <div className="space-y-4">
             <div className="text-center">
               <h2 className="text-base font-bold text-[#163a7a] sm:text-lg">
-                Step 7: Advance Payment (₹{ADVANCE_AMOUNT} Required)
+                Step 7: Advance Payment (₹{ADVANCE_AMOUNT} Zaroori)
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Scan QR or open PhonePe/UPI to pay <strong>₹{ADVANCE_AMOUNT} advance</strong> (remaining <strong>₹{Math.max(0, finalPrice - ADVANCE_AMOUNT)}</strong> at salon), then upload your payment screenshot to generate your VIP Token.
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                QR scan karein ya PhonePe/UPI se <strong>₹{ADVANCE_AMOUNT} advance</strong> pay karein (baaki <strong>₹{Math.max(0, finalPrice - ADVANCE_AMOUNT)}</strong> salon me dein), aur payment screenshot upload karke apna VIP Token paayein.
               </p>
             </div>
 
@@ -644,20 +684,22 @@ export default function BookAppointmentPage() {
                 />
               </label>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleCompleteAdvanceBooking('whatsapp')}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3 text-xs font-extrabold text-white shadow-md transition hover:bg-[#1ebe5d] active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-2.5 py-3 text-[11px] font-extrabold text-white shadow-md transition hover:bg-[#1ebe5d] active:scale-95 sm:text-xs"
                 >
-                  <MessageCircle size={16} /> Send Screenshot on WhatsApp (6268485404) &amp; Get Token
+                  <MessageCircle size={15} className="shrink-0" />
+                  <span>WhatsApp (6268485404) &amp; Token</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCompleteAdvanceBooking('web')}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] py-3 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0F2859] to-[#2563EB] px-2.5 py-3 text-[11px] font-extrabold text-white shadow-md transition hover:opacity-95 active:scale-95 sm:text-xs"
                 >
-                  <Send size={15} /> Send Screenshot via Web to Admin &amp; Get Token
+                  <Send size={14} className="shrink-0" />
+                  <span>Web Admin &amp; Token</span>
                 </button>
               </div>
             </div>
