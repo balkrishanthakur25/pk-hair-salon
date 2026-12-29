@@ -185,14 +185,28 @@ export default function AdminBookingsPage() {
                   </button>
                 )}
                 {(r.status === 'Confirmed' || r.status === 'Pending') && (
-                  <button
-                    type="button"
-                    onClick={() => updateBookingStatus(r.id, 'In Progress')}
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRescheduleTarget(r);
+                        setResDate(r.date);
+                        setResTime(r.time);
+                      }}
+                      className="rounded-xl bg-blue-50 p-2 text-blue-600"
+                      title="Reschedule Date/Time"
+                    >
+                      <Calendar size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateBookingStatus(r.id, 'In Progress')}
                     className="rounded-xl bg-amber-50 p-2 text-amber-600"
                     title="Start Cutting (In Progress)"
                   >
                     <Scissors size={16} />
                   </button>
+                  </>
                 )}
                 {r.status !== 'Completed' && r.status !== 'Cancelled' && (
                   <button
