@@ -157,6 +157,7 @@ export function SalonProvider({ children }) {
   const [gallery, setGallery] = usePersistedState('pk_salon_gallery_v2', INITIAL_GALLERY);
   const [offers, setOffers] = usePersistedState('pk_salon_offers_v2', INITIAL_OFFERS);
   const [bookings, setBookings] = usePersistedState('pk_salon_bookings_v2', INITIAL_BOOKINGS);
+  const [dailyPayments, setDailyPayments] = usePersistedState('pk_salon_daily_payments_v1', {});
   const [customers, setCustomers] = usePersistedState('pk_salon_customers_v2', INITIAL_CUSTOMERS);
   const [reviews, setReviews] = usePersistedState('pk_salon_reviews_v2', INITIAL_REVIEWS);
   const [notifications, setNotifications] = usePersistedState('pk_salon_notifications_v2', INITIAL_NOTIFICATIONS);
@@ -361,6 +362,35 @@ export function SalonProvider({ children }) {
     };
     const cleanPhone = normalizeIndianPhone(record.customerPhone);
     setBookings((prev) => [record, ...prev]);
+    setDailyPayments((prev) => {
+      const dateKey = record.date || new Date().toISOString().slice(0, 10);
+      const existing = prev[dateKey] || {
+        date: dateKey,
+        count: 0,
+        advanceCollected: 0,
+        totalAmount: 0,
+        upiCount: 0,
+        cashCount: 0,
+        onlineCount: 0,
+      };
+      const adv = Number(record.advancePaid || 0);
+      const amt = Number(record.price || 0);
+      const method = String(record.paymentMethod || 'Cash').toLowerCase();
+      return {
+        ...prev,
+        [dateKey]: {
+          ...existing,
+          date: dateKey,
+          count: existing.count + 1,
+          advanceCollected: existing.advanceCollected + adv,
+          totalAmount: existing.totalAmount + amt,
+          upiCount: existing.upiCount + (method.includes('upi') ? 1 : 0),
+          cashCount: existing.cashCount + (method.includes('cash') ? 1 : 0),
+          onlineCount: existing.onlineCount + (method.includes('online') ? 1 : 0),
+          lastUpdated: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        },
+      };
+    });
     setCustomers((prev) => {
       const existing = prev.find((c) => c.phone === cleanPhone);
       if (existing) {
@@ -477,6 +507,8 @@ export function SalonProvider({ children }) {
         setOffers,
         bookings,
         setBookings,
+        dailyPayments,
+        setDailyPayments,
         addBooking,
         updateBookingStatus,
         customers,
