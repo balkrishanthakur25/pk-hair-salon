@@ -240,25 +240,54 @@ export default function BookAppointmentPage() {
           {items.map(({ slot, disabled, bookedBy, bookedToken }) => {
             const isSelected = time === slot;
             return (
-              <button
+              <div
                 key={slot}
-                type="button"
-                disabled={disabled}
-                onClick={() => setTime(slot)}
+                role="button"
+                tabIndex={disabled ? -1 : 0}
+                aria-disabled={disabled}
+                onClick={() => {
+                  if (disabled) return;
+                  setError('');
+                  if (isSelected) {
+                    setStep(5);
+                  } else {
+                    setTime(slot);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (disabled) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setError('');
+                    if (isSelected) setStep(5);
+                    else setTime(slot);
+                  }
+                }}
                 className={`relative rounded-2xl border p-3 text-left transition-all duration-200 ${
                   bookedBy
                     ? 'cursor-not-allowed border-red-200 bg-red-50/80 text-red-700'
                     : disabled
                     ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300'
                     : isSelected
-                    ? 'border-[#1D4ED8] bg-gradient-to-r from-[#0F2859] to-[#2563EB] text-white shadow-md scale-[1.02]'
-                    : 'border-blue-100 bg-gradient-to-b from-white to-[#F8FAFF] text-slate-800 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm'
+                    ? 'cursor-pointer border-[#1D4ED8] bg-gradient-to-r from-[#0F2859] to-[#2563EB] text-white shadow-md scale-[1.02]'
+                    : 'cursor-pointer border-blue-100 bg-gradient-to-b from-white to-[#F8FAFF] text-slate-800 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm'
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1">
                   <span className="text-xs font-extrabold">{slot}</span>
                   {isSelected ? (
-                    <Check size={14} className="text-white" />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setError('');
+                        setTime(slot);
+                        setStep(5);
+                      }}
+                      className="inline-flex items-center gap-0.5 rounded-lg bg-gradient-to-r from-[#D4AF37] to-[#F2C76B] px-2 py-0.5 text-[10px] font-extrabold text-[#050505] shadow-xs active:scale-95"
+                    >
+                      Book <ArrowRight size={10} />
+                    </button>
                   ) : !disabled ? (
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   ) : null}
@@ -270,7 +299,7 @@ export default function BookAppointmentPage() {
                     ? 'Unavailable'
                     : `Token #${TIME_SLOTS_45_MIN.indexOf(slot) + 1} • 30m`}
                 </p>
-              </button>
+              </div>
             );
           })}
         </div>
