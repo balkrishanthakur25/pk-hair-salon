@@ -359,9 +359,9 @@ export function SalonProvider({ children }) {
       ...newBooking,
       customerName: String(newBooking.customerName || '').trim().toUpperCase(),
     };
+    const cleanPhone = normalizeIndianPhone(record.customerPhone);
     setBookings((prev) => [record, ...prev]);
     setCustomers((prev) => {
-      const cleanPhone = normalizeIndianPhone(record.customerPhone);
       const existing = prev.find((c) => c.phone === cleanPhone);
       if (existing) {
         return prev.map((c) =>
