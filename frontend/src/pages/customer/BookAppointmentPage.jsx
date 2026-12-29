@@ -130,10 +130,11 @@ export default function BookAppointmentPage() {
     customTokenQr?.mode === 'image' && customTokenQr.imageUrl
       ? customTokenQr.imageUrl
       : defaultPaymentQr;
-  const activeUpiId =
+  const rawUpi =
     customTokenQr?.mode === 'upi' && customTokenQr.upiId
-      ? customTokenQr.upiId.trim()
+      ? customTokenQr.upiId
       : DEFAULT_UPI_ID;
+  const activeUpiId = rawUpi.replace(/^upi:\s*/i, '').trim() || DEFAULT_UPI_ID;
   const upiPayHref = `upi://pay?pa=${encodeURIComponent(activeUpiId)}&pn=${encodeURIComponent('PK HAIR SALON')}&am=${ADVANCE_AMOUNT}&cu=INR&tn=${encodeURIComponent(`Advance ₹20 Token - ${customer.fullName || 'Client'}`)}`;
 
   const handleScreenshotUpload = (e) => {
