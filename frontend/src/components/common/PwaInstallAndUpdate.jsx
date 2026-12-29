@@ -3,7 +3,9 @@ import { Download, RefreshCw, X, CheckCircle2 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 export function usePwaInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [deferredPrompt, setDeferredPrompt] = useState(() =>
+    typeof window !== 'undefined' ? window.__pkDeferredInstallPrompt || null : null
+  );
   const [isInstalled, setIsInstalled] = useState(() => {
     try {
       if (typeof window !== 'undefined') {
@@ -22,32 +24,28 @@ export function usePwaInstall() {
   });
 
   useEffect(() => {
-    const onBeforeInstall = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
+    const onInstallReady = () => {
+      setDeferredPrompt(window.__pkDeferredInstallPrompt || null);
     };
     const onInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
-      try {
-        localStorage.setItem('pk_pwa_installed', 'true');
-      } catch {
-        // ignore
-      }
     };
 
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onInstalled);
+    window.addEventListener('pk-install-ready', onInstallReady);
+    window.addEventListener('pk-app-installed', onInstalled);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onInstalled);
+      window.removeEventListener('pk-install-ready', onInstallReady);
+      window.removeEventListener('pk-app-installed', onInstalled);
     };
   }, []);
 
   const promptInstall = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
+    const promptEvent = deferredPrompt || (typeof window !== 'undefined' ? window.__pkDeferredInstallPrompt : null);
+    if (promptEvent) {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      window.__pkDeferredInstallPrompt = null;
       setDeferredPrompt(null);
       if (choice?.outcome === 'accepted') {
         setIsInstalled(true);
@@ -75,7 +73,7 @@ export function usePwaInstall() {
   return { deferredPrompt, isInstalled, promptInstall, markInstalled };
 }
 
-export default function PwaInstallAndUpdate() {
+export default function PwaInstallAndUpdate({ variant = 'sidebar' }) {
   const { isInstalled, promptInstall, markInstalled } = usePwaInstall();
   const [showInstallTip, setShowInstallTip] = useState(false);
   const [swRegistration, setSwRegistration] = useState(null);
@@ -100,8 +98,9 @@ export default function PwaInstallAndUpdate() {
   const handleApplyUpdate = () => {
     if (swRegistration?.waiting) {
       swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      window.location.reload();
     }
-    window.location.reload();
   };
 
   return (
@@ -125,18 +124,37 @@ export default function PwaInstallAndUpdate() {
 
       {/* Install App Button (automatically hides once installed) */}
       {!isInstalled && (
-        <button
-          type="button"
-          onClick={handleInstallClick}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37]/50 bg-[#07152E] py-2 text-xs font-bold text-[#F7E29C] transition hover:bg-[#0D2147] active:scale-95"
-        >
-          <Download size={13} className="text-[#D4AF37]" /> Install PK HAIR SALON
-        </button>
+        variant === 'banner' ? (
+          <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#D4AF37]/60 bg-gradient-to-r from-[#07152E] via-[#0F2859] to-[#1D4ED8] px-3.5 py-2.5 text-white shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <BrandLogo size="sm" showText={false} />
+              <div className="text-left">
+                <p className="text-xs font-extrabold text-[#F7E29C]">Install PK HAIR SALON App</p>
+                <p className="text-[11px] text-blue-100">Fast booking, VIP tokens &amp; turn alerts</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F2C76B] px-3.5 py-1.5 text-xs font-extrabold text-[#050505] shadow-sm transition hover:opacity-95 active:scale-95"
+            >
+              <Download size={13} /> Install Now
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleInstallClick}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37]/50 bg-[#07152E] py-2 text-xs font-bold text-[#F7E29C] transition hover:bg-[#0D2147] active:scale-95"
+          >
+            <Download size={13} className="text-[#D4AF37]" /> Install PK HAIR SALON
+          </button>
+        )
       )}
 
       {showInstallTip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-3xl border border-[#D4AF37]/40 bg-white p-5 text-slate-900 shadow-2xl">
+          <div className="pk-img-pop w-full max-w-sm rounded-3xl border border-[#D4AF37]/40 bg-white p-5 text-slate-900 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <BrandLogo size="sm" showText={false} />

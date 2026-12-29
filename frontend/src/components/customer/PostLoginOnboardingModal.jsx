@@ -45,7 +45,7 @@ export default function PostLoginOnboardingModal({ onComplete }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#D4AF37]/60 bg-white p-6 text-center shadow-2xl">
+      <div className="pk-img-pop relative w-full max-w-sm overflow-hidden rounded-3xl border-2 border-[#D4AF37]/60 bg-white p-5 text-center shadow-2xl sm:p-6">
         {/* Step Progress Dots */}
         <div className="mb-4 flex items-center justify-center gap-2">
           {[1, 2, 3].map((n) => (

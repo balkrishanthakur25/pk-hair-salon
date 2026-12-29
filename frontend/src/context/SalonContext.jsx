@@ -288,7 +288,7 @@ export function SalonProvider({ children }) {
   const [loadingMessage, setLoadingMessage] = useState('PREPARING YOUR EXPERIENCE');
   const [previewImage, setPreviewImage] = useState(null);
 
-  const triggerLoading = (msg = 'PREPARING YOUR EXPERIENCE', durationMs = 1550) => {
+  const triggerLoading = (msg = 'PREPARING YOUR EXPERIENCE', durationMs = 1250) => {
     setLoadingMessage(msg);
     setIsLoading(true);
     setTimeout(() => {

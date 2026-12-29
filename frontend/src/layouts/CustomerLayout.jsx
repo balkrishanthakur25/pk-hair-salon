@@ -311,6 +311,10 @@ export default function CustomerLayout() {
           </div>
         )}
 
+        {customerUser.isLoggedIn && !showOnboarding && (
+          <PwaInstallAndUpdate variant="banner" />
+        )}
+
         {/* Universal Back Button on Inner Pages */}
         {showBack && (
           <div className="no-print mb-3 flex items-center px-0.5">
