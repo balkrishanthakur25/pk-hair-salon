@@ -265,7 +265,7 @@ export default function AdminLayout() {
       {/* Admin Fixed Bottom Navigation (Home, Booking, Advance Payment) */}
       <nav
         aria-label="Admin bottom navigation"
-        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-blue-100 bg-white/95 px-3 py-1.5 shadow-lg backdrop-blur-md lg:left-[276px]"
+        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-1 border-t border-blue-100 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur-md sm:gap-2 sm:px-3 lg:left-[276px]"
       >
         {[
           { to: '/admin', label: 'Home', icon: Home, end: true },
@@ -279,15 +279,15 @@ export default function AdminLayout() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold whitespace-nowrap transition-all duration-200 ${
+                `flex items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10.5px] font-bold whitespace-nowrap transition-all duration-200 sm:gap-2 sm:px-2 sm:text-xs ${
                   isActive
                     ? 'bg-[#EFF6FF] text-[#1D4ED8] shadow-2xs'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`
               }
             >
-              <Icon size={16} className="shrink-0" />
-              <span className="truncate">{item.label}</span>
+              <Icon size={15} className="shrink-0 sm:h-4 sm:w-4" />
+              <span>{item.label}</span>
             </NavLink>
           );
         })}
