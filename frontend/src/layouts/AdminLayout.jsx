@@ -249,11 +249,8 @@ export default function AdminLayout() {
         {location.pathname === '/admin' && (
           <div className="no-print mb-4 px-1 pt-1">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#0f2d6b] sm:text-3xl">
-              Hi <span className="text-[#2563EB]">Prahlad Sen</span>,
+              Hi <span className="text-[#2563EB]">Prahlad Sen</span>!
             </h2>
-            <p className="mt-1 bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#B45309] bg-clip-text text-sm font-bold text-transparent sm:text-base">
-              aapka aapke shop par swagat hai!
-            </p>
           </div>
         )}
 
