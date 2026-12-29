@@ -27,6 +27,11 @@ const customerLogin = asyncHandler(async (req, res) => {
   return sendSuccess(res, 200, 'Login successful.', result);
 });
 
+const customerCheckPhone = asyncHandler(async (req, res) => {
+  const result = await authService.checkCustomerPhone(req.body);
+  return sendSuccess(res, 200, 'Phone lookup completed.', result);
+});
+
 const refresh = asyncHandler(async (req, res) => {
   const tokens = await authService.refreshSession({
     refreshToken: req.body.refreshToken,
@@ -81,6 +86,7 @@ module.exports = {
   adminLogin,
   staffLogin,
   customerRegister,
+  customerCheckPhone,
   customerLogin,
   refresh,
   logout,

@@ -10,6 +10,7 @@ const {
   resetPasswordSchema,
   changePasswordSchema,
   customerRegisterSchema,
+  customerCheckPhoneSchema,
   customerLoginSchema,
 } = require('../validators/schemas');
 
@@ -61,6 +62,7 @@ router.post('/admin/login', authRateLimiter, validate(loginSchema), authControll
  */
 router.post('/staff/login', authRateLimiter, validate(loginSchema), authController.staffLogin);
 router.post('/customer/register', authRateLimiter, validate(customerRegisterSchema), authController.customerRegister);
+router.post('/customer/check-phone', authRateLimiter, validate(customerCheckPhoneSchema), authController.customerCheckPhone);
 router.post('/customer/login', authRateLimiter, validate(customerLoginSchema), authController.customerLogin);
 
 /**

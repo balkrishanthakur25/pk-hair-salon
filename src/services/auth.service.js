@@ -425,11 +425,22 @@ const registerCustomer = async ({ fullName, phone, email, password }) => {
   return { customer, accessToken };
 };
 
+const checkCustomerPhone = async ({ phone }) => {
+  const cleanPhone = normalizeCustomerPhone(phone);
+  const customer = await prisma.customer.findUnique({
+    where: { phone: cleanPhone },
+    select: { id: true, isActive: true },
+  });
+  return {
+    exists: Boolean(customer && customer.isActive),
+  };
+};
+
 const loginCustomer = async ({ phone, password }) => {
   const cleanPhone = normalizeCustomerPhone(phone);
   const customer = await prisma.customer.findUnique({ where: { phone: cleanPhone } });
   if (!customer || !customer.isActive || !customer.passwordHash) {
-    throw new AppError('Invalid mobile number or password.', 401);
+    throw new AppError('No account found. Please create your account.', 404);
   }
 
   const isValid = await bcrypt.compare(password, customer.passwordHash);
@@ -466,6 +477,7 @@ module.exports = {
   loginAdmin,
   loginStaff,
   registerCustomer,
+  checkCustomerPhone,
   loginCustomer,
   refreshSession,
   logout,

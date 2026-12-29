@@ -1,8 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { ArrowRight, UserRound, Phone, Lock, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { useSalon, generateAvatarFromName, normalizeIndianPhone, isValidIndianPhone } from '../../context/SalonContext';
+import {
+  ArrowRight,
+  Phone,
+  Lock,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  CheckCircle2,
+  UserPlus,
+} from 'lucide-react';
+import {
+  useSalon,
+  normalizeIndianPhone,
+  isValidIndianPhone,
+} from '../../context/SalonContext';
 import BrandLogo from '../../components/common/BrandLogo';
 import PwaInstallAndUpdate from '../../components/common/PwaInstallAndUpdate';
 import AuthCircularBackground from '../../components/common/AuthCircularBackground';
@@ -12,14 +25,31 @@ const ADMIN_PASS = 'AMAN2026';
 
 export default function CustomerLoginPage() {
   const {
-    business, customerUser, adminUser, setCustomerUser, setAdminUser,
-    triggerLoading, registerCustomerLogin, triggerVibration, accounts, setAccounts, resetPasswordByPhone, markAccountCreated
+    business,
+    customerUser,
+    adminUser,
+    setCustomerUser,
+    setAdminUser,
+    triggerLoading,
+    registerCustomerLogin,
+    triggerVibration,
+    checkCustomerPhoneExists,
+    loginCustomerAccount,
+    resetPasswordByPhone,
   } = useSalon();
   const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const initialPhone =
+    location.state?.phone || searchParams.get('phone') || '';
+
+  const [phone, setPhone] = useState(initialPhone);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [notFoundNotice, setNotFoundNotice] = useState('');
   const [resetInfo, setResetInfo] = useState(null);
   const [welcomeProfile, setWelcomeProfile] = useState(null);
 
@@ -35,7 +65,31 @@ export default function CustomerLoginPage() {
       navigate('/home');
     }, 3000);
     return () => clearTimeout(t);
-  }, [welcomeProfile, navigate]);
+  }, [welcomeProfile, navigate, triggerVibration]);
+
+  useEffect(() => {
+    let active = true;
+    const cleanPhone = normalizeIndianPhone(phone);
+    if (!isValidIndianPhone(cleanPhone) || cleanPhone === ADMIN_PHONE) {
+      setNotFoundNotice('');
+      return undefined;
+    }
+
+    const timer = setTimeout(async () => {
+      const check = await checkCustomerPhoneExists(cleanPhone);
+      if (!active) return;
+      if (check.ok && !check.exists) {
+        setNotFoundNotice('No account found. Please create your account.');
+      } else {
+        setNotFoundNotice('');
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [phone, checkCustomerPhoneExists]);
 
   if (adminUser.isLoggedIn && !welcomeProfile) {
     return <Navigate to="/admin" replace />;
@@ -44,9 +98,19 @@ export default function CustomerLoginPage() {
     return <Navigate to="/home" replace />;
   }
 
-  const handleLogin = (e) => {
+  const goToSignupWithPhone = (cleanPhone) => {
+    navigate(`/signup?phone=${encodeURIComponent(cleanPhone)}`, {
+      state: {
+        phone: cleanPhone,
+        notice: 'No account found. Please create your account.',
+      },
+    });
+  };
+
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setNotFoundNotice('');
 
     const cleanPhone = normalizeIndianPhone(phone);
     if (!isValidIndianPhone(cleanPhone)) {
@@ -63,7 +127,7 @@ export default function CustomerLoginPage() {
       setAdminUser((prev) => ({
         ...prev,
         isLoggedIn: true,
-        name: name.trim().toUpperCase() || 'PK SALON ADMIN',
+        name: 'PK SALON ADMIN',
         phone: ADMIN_PHONE,
       }));
       triggerLoading('VERIFYING ADMIN ACCESS', 1550);
@@ -71,41 +135,41 @@ export default function CustomerLoginPage() {
       return;
     }
 
-    const existingAcc = accounts?.[cleanPhone];
-    if (existingAcc?.password && existingAcc.password !== password) {
-      return setError('Incorrect password. Tap "Forgot Password?" below your number to generate a new password.');
+    setSubmitting(true);
+    const res = await loginCustomerAccount({ phone: cleanPhone, password });
+    setSubmitting(false);
+
+    if (!res.ok) {
+      if (res.notFound) {
+        setNotFoundNotice('No account found. Please create your account.');
+        setTimeout(() => {
+          goToSignupWithPhone(cleanPhone);
+        }, 900);
+        return;
+      }
+      setError(res.error);
+      return;
     }
 
-    const finalName = (name.trim() || existingAcc?.name || `CLIENT ${cleanPhone.slice(-4)}`).toUpperCase();
-    const generatedAvatar = existingAcc?.avatar || generateAvatarFromName(`${finalName}-${cleanPhone}`);
-    setAccounts((prev) => ({
-      ...prev,
-      [cleanPhone]: {
-        name: finalName,
-        phone: cleanPhone,
-        password: existingAcc?.password || password,
-        avatar: generatedAvatar,
-      },
-    }));
-    markAccountCreated();
     setCustomerUser((prev) => ({
       ...prev,
       isLoggedIn: true,
-      name: finalName,
-      phone: cleanPhone,
-      avatar: generatedAvatar,
+      name: res.account.name,
+      phone: res.account.phone,
+      email: res.account.email || '',
+      avatar: res.account.avatar,
     }));
     registerCustomerLogin({
-      name: finalName,
-      phone: cleanPhone,
-      avatar: generatedAvatar,
+      name: res.account.name,
+      phone: res.account.phone,
+      email: res.account.email || '',
+      avatar: res.account.avatar,
     });
 
-    // Show 3-second Royal Profile Welcome Card with Celebration Launcher & Hindi Welcome
     setWelcomeProfile({
-      name: finalName,
-      phone: cleanPhone,
-      avatar: generatedAvatar,
+      name: res.account.name,
+      phone: res.account.phone,
+      avatar: res.account.avatar,
     });
   };
 
@@ -133,7 +197,7 @@ export default function CustomerLoginPage() {
           </div>
 
           <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-300">
-            <CheckCircle2 size={13} /> Profile Created
+            <CheckCircle2 size={13} /> Welcome Back
           </div>
 
           <h1 className="mt-3 text-2xl font-extrabold tracking-wide text-white">
@@ -167,11 +231,13 @@ export default function CustomerLoginPage() {
     );
   }
 
+  const cleanPhonePreview = normalizeIndianPhone(phone);
+
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8">
       <AuthCircularBackground />
 
-      <div className="pk-img-pop relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/70 bg-gradient-to-br from-white via-[#F0F7FF] to-[#DBEAFE] p-6 shadow-2xl backdrop-blur-md sm:p-8">
+      <div className="pk-img-pop relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-[#F0F7FF] to-[#DBEAFE] p-6 shadow-2xl backdrop-blur-md sm:p-8">
         <div className="flex flex-col items-center text-center">
           <BrandLogo size="lg" showText={false} />
           <h1 className="mt-3 text-2xl font-bold text-[#0f2d6b]">{business.name}</h1>
@@ -186,24 +252,70 @@ export default function CustomerLoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="mt-5 space-y-3.5">
+        {notFoundNotice && (
+          <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-3 text-xs text-[#0f2d6b]">
+            <p className="font-semibold">{notFoundNotice}</p>
+            <button
+              type="button"
+              onClick={() => goToSignupWithPhone(cleanPhonePreview)}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#1D4ED8]"
+            >
+              <UserPlus size={13} /> Create Account →
+            </button>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Your Name</label>
+            <label htmlFor="login-phone" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Mobile Number
+            </label>
             <div className="relative">
-              <UserRound size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2563EB]" />
+              <Phone
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2563EB]"
+              />
               <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value.toUpperCase())}
-                placeholder="ENTER YOUR NAME"
-                className="w-full rounded-xl border border-blue-200/80 bg-white/90 py-2.5 pr-4 pl-10 text-base uppercase text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:outline-none sm:text-sm"
+                id="login-phone"
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="Enter your mobile number"
+                className="h-11 w-full rounded-xl border border-blue-200/80 bg-white/95 pr-4 pl-10 text-base text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none sm:text-sm"
               />
             </div>
           </div>
 
           <div>
-            <div className="mb-1 flex items-center justify-between">
-              <label className="text-xs font-semibold text-slate-700">Phone Number *</label>
+            <label htmlFor="login-password" className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Password
+            </label>
+            <div className="relative">
+              <Lock
+                size={16}
+                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2563EB]"
+              />
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="h-11 w-full rounded-xl border border-blue-200/80 bg-white/95 pr-11 pl-10 text-base text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/15 focus:outline-none sm:text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-slate-500 transition hover:bg-blue-50 hover:text-[#2563EB] focus:outline-none"
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+
+            <div className="mt-2 flex justify-end">
               <button
                 type="button"
                 onClick={() => {
@@ -217,22 +329,12 @@ export default function CustomerLoginPage() {
                     setPassword(res.password);
                   }
                 }}
-                className="text-[11px] font-bold text-[#2563EB] hover:underline"
+                className="text-xs font-semibold text-[#2563EB] transition hover:text-[#1D4ED8] hover:underline"
               >
                 Forgot Password?
               </button>
             </div>
-            <div className="relative">
-              <Phone size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2563EB]" />
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="10-digit phone number"
-                className="w-full rounded-xl border border-blue-200/80 bg-white/90 py-2.5 pr-4 pl-10 text-base text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:outline-none sm:text-sm"
-              />
-            </div>
+
             {resetInfo && (
               <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
                 New Password for <strong>{resetInfo.phone}</strong>:{' '}
@@ -243,36 +345,37 @@ export default function CustomerLoginPage() {
             )}
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Password *</label>
-            <div className="relative">
-              <Lock size={15} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#2563EB]" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="w-full rounded-xl border border-blue-200/80 bg-white/90 py-2.5 pr-4 pl-10 text-base text-slate-900 transition focus:border-[#2563EB] focus:bg-white focus:outline-none sm:text-sm"
-              />
-            </div>
-          </div>
-
           <button
             type="submit"
-            className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] via-[#1D4ED8] to-[#2563EB] py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]"
+            disabled={submitting}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F2859] via-[#1D4ED8] to-[#2563EB] text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98] disabled:opacity-60"
           >
-            Login &amp; Enter Salon <ArrowRight size={16} />
+            {submitting ? 'Logging in...' : 'Login'} <ArrowRight size={16} />
           </button>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-blue-200/60 pt-4 text-xs text-slate-500">
+        <div className="mt-5 flex flex-col items-center justify-between gap-2 border-t border-blue-200/60 pt-4 text-xs text-slate-600 sm:flex-row">
           <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
             <ShieldCheck size={13} className="text-[#2563EB]" /> Secure Token Access
           </span>
-          <Link to="/signup" className="font-semibold text-[#2563EB] hover:underline">
-            Create Account →
-          </Link>
+          <p>
+            Don&apos;t have an account?{' '}
+            <Link
+              to={
+                isValidIndianPhone(cleanPhonePreview)
+                  ? `/signup?phone=${encodeURIComponent(cleanPhonePreview)}`
+                  : '/signup'
+              }
+              state={
+                isValidIndianPhone(cleanPhonePreview)
+                  ? { phone: cleanPhonePreview }
+                  : undefined
+              }
+              className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+            >
+              Create Account
+            </Link>
+          </p>
         </div>
       </div>
     </div>

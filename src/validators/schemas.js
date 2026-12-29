@@ -54,6 +54,12 @@ const customerLoginSchema = z.object({
   }),
 });
 
+const customerCheckPhoneSchema = z.object({
+  body: z.object({
+    phone: z.string().regex(phoneRegex, 'Please enter a valid 10-digit mobile number'),
+  }),
+});
+
 const rescheduleBookingSchema = z.object({
   params: z.object({ id: z.string().uuid() }),
   body: z.object({
